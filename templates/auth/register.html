@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Register — Muni University Arua Clearance{% endblock %}
+{% block content %}
+<div style="max-width:700px;margin:0 auto;">
+  <div class="page-header">
+    <h1>Student Registration</h1>
+    <p>Create your clearance account — use your official <strong>@muni.ac.ug</strong> email.</p>
+  </div>
+  <div class="card">
+    <form method="POST" novalidate id="regForm">
+      {{ form.hidden_tag() }}
+      <div class="g2">
+
+        <div class="form-group">
+          {{ form.student_no.label }}
+          {{ form.student_no(class="form-control" + (" is-invalid" if form.student_no.errors else ""), placeholder="e.g. 2024/BSC/CS/001") }}
+          {% for e in form.student_no.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.full_name.label }}
+          {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="As on your student ID") }}
+          {% for e in form.full_name.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group full">
+          {{ form.email.label }}
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="yourname@muni.ac.ug", id="emailField") }}
+          <div class="fhint"><i class="bi bi-info-circle"></i> Must end with @muni.ac.ug</div>
+          {% for e in form.email.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.program.label }}
+          {{ form.program(class="form-control" + (" is-invalid" if form.program.errors else "")) }}
+          {% for e in form.program.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.acad_year.label }}
+          {{ form.acad_year(class="form-control" + (" is-invalid" if form.acad_year.errors else "")) }}
+          {% for e in form.acad_year.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.phone.label }}
+          {{ form.phone(class="form-control", placeholder="+256 700 000000") }}
+        </div>
+
+        <div class="form-group">
+          {{ form.password.label }}
+          <div class="pw-wrap">
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Min 8 characters", id="pwdField") }}
+            <button type="button" class="pw-eye" onclick="togglePwd('pwdField','pe1')"><i class="bi bi-eye" id="pe1"></i></button>
+          </div>
+          <div class="prg-wrap" style="height:4px;margin-top:5px;"><div id="pwdStrBar" class="prg-bar" style="width:0%;"></div></div>
+          <div id="pwdStrLabel" style="font-size:.71rem;color:var(--slate);margin-top:2px;">Password strength</div>
+          {% for e in form.password.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.confirm.label }}
+          <div class="pw-wrap">
+            {{ form.confirm(class="form-control" + (" is-invalid" if form.confirm.errors else ""), placeholder="Repeat password", id="confField") }}
+            <button type="button" class="pw-eye" onclick="togglePwd('confField','pe2')"><i class="bi bi-eye" id="pe2"></i></button>
+          </div>
+          <div class="ferr" id="matchErr"></div>
+          {% for e in form.confirm.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+        </div>
+
+      </div>
+      <div style="margin-top:.8rem;">{{ form.submit(class="btn btn-gold btn-full", id="regBtn") }}</div>
+    </form>
+    <p style="margin-top:1rem;text-align:center;font-size:.84rem;color:var(--slate);">
+      Already registered? <a href="{{ url_for('auth.login') }}" style="color:var(--gold);font-weight:600;">Login here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('emailField').addEventListener('input', function(){
+  const ok=/^[\w.\-]+@muni\.ac\.ug$/i.test(this.value.trim());
+  this.classList.toggle('is-invalid', this.value && !ok);
+});
+document.getElementById('pwdField').addEventListener('input', function(){
+  const {score,color,label}=calcPasswordStrength(this.value);
+  const b=document.getElementById('pwdStrBar');
+  b.style.width=score+'%'; b.style.background=color;
+  document.getElementById('pwdStrLabel').textContent='Strength: '+label;
+});
+document.getElementById('confField').addEventListener('input', function(){
+  document.getElementById('matchErr').textContent=
+    this.value&&this.value!==document.getElementById('pwdField').value?'Passwords do not match':'';
+});
+document.getElementById('regForm').addEventListener('submit', function(e){
+  const email=document.getElementById('emailField').value.trim();
+  if(!/^[\w.\-]+@muni\.ac\.ug$/i.test(email)){e.preventDefault();document.getElementById('emailField').classList.add('is-invalid');return;}
+  const btn=document.getElementById('regBtn');
+  btn.innerHTML='<span class="spinner"></span> Creating account…';btn.disabled=true;
+});
+</script>
+{% endblock %}

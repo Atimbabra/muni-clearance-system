@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard — {{ dept_info.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi {{ dept_info.icon }}"></i> {{ dept_info.name }} Dashboard</h1>
+  <p>{{ current_user.full_name }} &nbsp;·&nbsp; {{ current_user.position }}</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon si-gold"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-num">{{ pending|length }}</div><div class="stat-label">Pending Today</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-green"><i class="bi bi-check-circle"></i></div><div><div class="stat-num">{{ cleared_today }}</div><div class="stat-label">Cleared Today</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-blue"><i class="bi bi-patch-check"></i></div><div><div class="stat-num">{{ total_cleared }}</div><div class="stat-label">Total Cleared</div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="bi bi-hourglass-split"></i> Pending Reviews
+    <a href="{{ url_for('staff.all_students') }}" class="btn btn-sm btn-outline" style="margin-left:auto;font-size:.75rem;">View All</a>
+  </div>
+  {% if pending %}
+  <table class="tbl">
+    <thead><tr><th>Student</th><th>Programme</th><th>Items</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for cr in pending %}
+      {% set dept_items = cr.items_by_dept(current_user.department) %}
+      {% set done = dept_items|selectattr('status','equalto','cleared')|list|length %}
+      <tr>
+        <td><strong>{{ cr.student.full_name }}</strong><br><small style="color:var(--slate);">{{ cr.student.student_no }}</small></td>
+        <td style="font-size:.8rem;">{{ cr.student.program or '—' }}</td>
+        <td style="font-size:.82rem;">{{ done }}/{{ dept_items|length }}</td>
+        <td><span class="badge {{ cr.status_badge_class }}">{{ cr.status_label }}</span></td>
+        <td><a href="{{ url_for('staff.review', req_id=cr.id) }}" class="btn btn-sm btn-primary">Review</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align:center;padding:2rem;color:var(--slate);">
+    <i class="bi bi-check-circle" style="font-size:2.5rem;display:block;margin-bottom:.5rem;color:var(--green);"></i>
+    No pending items for your department. 🎉
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

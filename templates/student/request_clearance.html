@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Request Clearance — Muni University Arua{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Graduation Clearance Request</h1>
+  <p>{{ current_user.full_name }} &nbsp;·&nbsp; {{ current_user.student_no }} &nbsp;·&nbsp; {{ current_user.program }}</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--gold);">
+  <div style="display:flex;align-items:flex-start;gap:1.2rem;">
+    <span style="font-size:3rem;flex-shrink:0;">🎓</span>
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:.5rem;">Ready to begin your graduation clearance?</h3>
+      <p style="color:var(--slate);font-size:.9rem;line-height:1.7;margin-bottom:.8rem;">
+        Submitting this request will create your personal clearance checklist across all departments.
+        An administrator will review and approve your request before departments begin processing.
+        Once approved and all items cleared, you can download your official certificate.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
+        {% for dk, dv in DEPARTMENTS.items() %}
+        <span style="background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:.8rem;font-weight:600;color:var(--navy);">
+          <i class="bi {{ dv.icon }}"></i> {{ dv.name }}
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="bi bi-list-ol"></i> What happens next</div>
+  <div style="display:flex;flex-direction:column;gap:.9rem;">
+    {% for step, icon, title, text in [
+      ('1','bi-send-fill','Submit Request','Your clearance request is submitted and a checklist is generated for each department.'),
+      ('2','bi-shield-check','Admin Approval','An administrator reviews and approves your request before any processing begins.'),
+      ('3','bi-person-check','Department Clearance','Each department staff reviews your checklist items and marks them cleared or rejected.'),
+      ('4','bi-bell','Notifications','You receive real-time notifications each time an item is updated.'),
+      ('5','bi-file-earmark-pdf','Download Certificate','Once all departments clear you, download your official PDF clearance certificate.')
+    ] %}
+    <div style="display:flex;align-items:flex-start;gap:1rem;">
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:.85rem;">{{ step }}</div>
+      <div style="padding-top:4px;">
+        <strong style="font-size:.88rem;color:var(--navy);">{{ title }}</strong>
+        <div style="color:var(--slate);font-size:.82rem;margin-top:2px;">{{ text }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card" style="background:var(--navy);color:#fff;border:none;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:.3rem;">Submit Your Clearance Request</h3>
+      <p style="opacity:.7;font-size:.83rem;margin:0;">Ensure your student details are correct. This creates your checklist and notifies the admin.</p>
+    </div>
+    <form method="POST" action="{{ url_for('student.request_clearance') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-gold" style="padding:12px 32px;font-size:1rem;" id="submitBtn"
+              onclick="this.innerHTML='<span>Submitting…</span>';this.disabled=true;this.form.submit();">
+        <i class="bi bi-send-fill"></i> Request Clearance Now
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

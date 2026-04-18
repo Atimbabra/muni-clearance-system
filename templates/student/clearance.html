@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}My Clearance — Muni University Arua{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My Clearance Status</h1>
+  <p>Reference: <strong>CLR-{{ '%04d'|format(cr.id) }}</strong> &nbsp;·&nbsp; Submitted: {{ cr.submitted_at|date_only }}</p>
+</div>
+
+<!-- ── Status banner ─────────────────────────────────────────────────────── -->
+{% if cr.status == 'pending_approval' %}
+<div class="card" style="border-left:4px solid var(--gold);background:#fffbf0;">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span style="font-size:2.5rem;">⏳</span>
+    <div>
+      <strong style="font-size:1rem;color:var(--navy);">Awaiting Admin Approval</strong>
+      <p style="color:var(--slate);font-size:.85rem;margin:.3rem 0 0;">
+        Your clearance request has been submitted and is waiting for administrator approval.
+        You will receive a notification once it is reviewed.
+      </p>
+    </div>
+  </div>
+</div>
+
+{% elif cr.status == 'rejected' %}
+<div class="card" style="border-left:4px solid var(--red);background:#fff5f5;">
+  <div style="display:flex;align-items:flex-start;gap:1rem;">
+    <span style="font-size:2.5rem;">❌</span>
+    <div>
+      <strong style="font-size:1rem;color:var(--red);">Request Rejected by Admin</strong>
+      {% if cr.admin_remark %}
+      <div style="margin:.5rem 0;padding:10px 14px;background:#fee;border-radius:8px;font-size:.85rem;">
+        <strong>Reason:</strong> {{ cr.admin_remark }}
+      </div>
+      {% endif %}
+      <p style="color:var(--slate);font-size:.83rem;margin:.3rem 0 0;">
+        Please contact the administrator to resolve this issue.
+      </p>
+    </div>
+  </div>
+</div>
+
+{% elif cr.status == 'cleared' %}
+<div class="card" style="border-left:4px solid var(--green);background:#f0faf4;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <span style="font-size:2.5rem;">🎉</span>
+      <div>
+        <strong style="font-size:1rem;color:var(--green);">Fully Cleared for Graduation!</strong>
+        <p style="color:var(--slate);font-size:.83rem;margin:.3rem 0 0;">Completed on {{ cr.completed_at|dt }}</p>
+      </div>
+    </div>
+    <a href="{{ url_for('student.certificate') }}" class="btn btn-green">
+      <i class="bi bi-file-earmark-arrow-down"></i> Download Certificate
+    </a>
+  </div>
+</div>
+
+{% elif cr.status == 'approved' %}
+<div class="card" style="border-left:4px solid var(--blue);background:#f0f4ff;">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span style="font-size:2.5rem;">✅</span>
+    <div>
+      <strong style="font-size:1rem;color:var(--navy);">Request Approved — Clearance In Progress</strong>
+      <p style="color:var(--slate);font-size:.83rem;margin:.3rem 0 0;">
+        Your request has been approved. Department staff are now reviewing your checklist items.
+        <strong>{{ cr.progress_pct }}% complete</strong> — {{ cr.cleared_items }}/{{ cr.total_items }} items cleared.
+      </p>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Overall progress (only when approved/cleared) ───────────────────── -->
+{% if cr.status in ('approved', 'cleared') %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px;">
+    <span>Overall Progress</span><strong>{{ cr.cleared_items }}/{{ cr.total_items }} items cleared</strong>
+  </div>
+  <div class="prg-wrap"><div class="prg-bar" style="width:{{ cr.progress_pct }}%"></div></div>
+</div>
+
+<!-- ── Department checklist items ──────────────────────────────────────── -->
+{% for dk, dv in DEPARTMENTS.items() %}
+{% set items = dept_items[dk] %}
+{% set done  = items|selectattr('status','equalto','cleared')|list|length %}
+{% set total = items|length %}
+<div class="card" style="margin-bottom:1rem;">
+  <!-- Dept header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;">
+    <div style="display:flex;align-items:center;gap:.6rem;">
+      <i class="bi {{ dv.icon }}" style="font-size:1.3rem;color:{{ dv.color }};"></i>
+      <strong style="font-size:.95rem;">{{ dv.name }}</strong>
+    </div>
+    {% if total == 0 %}
+      <span class="badge bp">No items yet</span>
+    {% elif done == total %}
+      <span class="badge bc">✅ Cleared</span>
+    {% else %}
+      <span class="badge bb">{{ done }}/{{ total }} cleared</span>
+    {% endif %}
+  </div>
+
+  {% if total == 0 %}
+  <div style="text-align:center;padding:1.5rem;color:var(--slate);font-size:.85rem;background:var(--cream);border-radius:8px;">
+    <i class="bi bi-hourglass" style="font-size:1.5rem;display:block;margin-bottom:.4rem;"></i>
+    No checklist items added yet for this department.<br>
+    Staff will add items when they review your request.
+  </div>
+  {% else %}
+  <div style="display:flex;flex-direction:column;gap:.5rem;">
+    {% for item in items %}
+    <div style="display:flex;align-items:flex-start;gap:.8rem;padding:10px 12px;border-radius:8px;
+                border:1px solid var(--border);
+                background:{% if item.status=='cleared' %}#f0faf4{% elif item.status=='rejected' %}#fff5f5{% else %}var(--cream){% endif %};">
+      <span style="font-size:1.1rem;flex-shrink:0;margin-top:1px;">
+        {% if item.status=='cleared' %}✅{% elif item.status=='rejected' %}❌{% else %}⏳{% endif %}
+      </span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:.87rem;font-weight:500;color:var(--navy);">{{ item.item_text }}</div>
+        {% if item.source == 'staff' %}
+          <span style="font-size:.68rem;background:#e8f0fe;color:#1a56db;border-radius:10px;padding:1px 8px;font-weight:600;">Staff added</span>
+        {% endif %}
+        {% if item.remark %}
+          <div style="font-size:.78rem;color:var(--red);margin-top:3px;"><i class="bi bi-chat-left-text"></i> {{ item.remark }}</div>
+        {% endif %}
+        {% if item.approved_at %}
+          <div style="font-size:.72rem;color:var(--slate);margin-top:2px;">
+            {{ item.status|capitalize }} by {{ item.approver.full_name if item.approver else 'Staff' }}
+            on {{ item.approved_at_str }}
+          </div>
+        {% endif %}
+      </div>
+      <!-- Upload doc -->
+      {% if item.status == 'pending' %}
+      <form method="POST" action="{{ url_for('student.upload_doc', item_id=item.id) }}" enctype="multipart/form-data" style="flex-shrink:0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label style="cursor:pointer;" title="Upload supporting document">
+          <i class="bi bi-paperclip" style="color:var(--slate);font-size:1rem;"></i>
+          <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" style="display:none;"
+                 onchange="this.form.submit()">
+        </label>
+        {% if item.doc_url %}
+          <a href="{{ item.doc_url }}" target="_blank" title="View uploaded document">
+            <i class="bi bi-file-earmark-check" style="color:var(--green);font-size:1rem;"></i>
+          </a>
+        {% endif %}
+      </form>
+      {% elif item.doc_url %}
+      <a href="{{ item.doc_url }}" target="_blank" title="View document" style="flex-shrink:0;">
+        <i class="bi bi-file-earmark-check" style="color:var(--green);font-size:1rem;"></i>
+      </a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}{# end approved/cleared #}
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Reports – Admin{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Clearance Reports</h1><p>Full overview of all student clearance requests</p></div>
+
+<div class="card">
+  <form method="GET" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <input type="text" name="q" value="{{ q }}" placeholder="🔍 Search name or student number…" style="flex:1;min-width:200px;">
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="cleared" {{ 'selected' if status=='cleared' }}>Cleared</option>
+      <option value="pending" {{ 'selected' if status=='pending' }}>Pending</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> Filter</button>
+    {% if q or status %}<a href="{{ url_for('admin.reports') }}" class="btn btn-outline btn-sm">Clear</a>{% endif %}
+    <button type="button" onclick="printTable()" class="btn btn-outline btn-sm" style="margin-left:auto;"><i class="bi bi-printer"></i> Print</button>
+  </form>
+
+  <!-- Summary cards -->
+  <div class="stats-grid" style="margin-bottom:1rem;">
+    <div class="stat-card">
+      <div class="stat-icon si-navy"><i class="bi bi-people"></i></div>
+      <div><div class="stat-num">{{ rows|length }}</div><div class="stat-label">Shown</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-green"><i class="bi bi-patch-check"></i></div>
+      <div><div class="stat-num">{{ rows|selectattr('status','equalto','cleared')|list|length }}</div><div class="stat-label">Cleared</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-gold"><i class="bi bi-hourglass"></i></div>
+      <div><div class="stat-num">{{ rows|selectattr('status','equalto','pending')|list|length }}</div><div class="stat-label">Pending</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-blue"><i class="bi bi-percent"></i></div>
+      <div>
+        <div class="stat-num">{{ ((rows|selectattr('status','equalto','cleared')|list|length / rows|length)*100)|int if rows else 0 }}%</div>
+        <div class="stat-label">Clearance Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap" id="reportTable">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ref</th>
+          <th>Student No.</th>
+          <th>Name</th>
+          <th>Programme</th>
+          <th>Year</th>
+          <th>Progress</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Completed</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for i, r in rows|enumerate_items %}
+      <tr>
+        <td style="color:var(--slate);font-size:.78rem;">{{ i+1 }}</td>
+        <td><strong style="font-size:.82rem;">CLR-{{ '%04d'|format(r.req_id) }}</strong></td>
+        <td style="font-size:.83rem;">{{ r.student_no }}</td>
+        <td><strong>{{ r.full_name }}</strong><br><span style="font-size:.72rem;color:var(--slate);">{{ r.email }}</span></td>
+        <td style="font-size:.8rem;">{{ r.program }}</td>
+        <td>{{ r.acad_year }}</td>
+        <td style="min-width:110px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="prg-wrap" style="flex:1;height:5px;">
+              <div class="prg-bar" style="width:{{ (r.cleared/r.total*100)|int if r.total else 0 }}%"></div>
+            </div>
+            <span style="font-size:.74rem;white-space:nowrap;">{{ r.cleared }}/{{ r.total }}</span>
+          </div>
+        </td>
+        <td>
+          {% if r.status=='cleared' %}<span class="badge bc">✅ Cleared</span>
+          {% else %}<span class="badge bp">⏳ Pending</span>{% endif %}
+        </td>
+        <td style="font-size:.78rem;color:var(--slate);">{{ r.submitted_at|date_only if r.submitted_at else '—' }}</td>
+        <td style="font-size:.78rem;color:var(--green);">{{ r.completed_at|date_only if r.completed_at else '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" style="text-align:center;padding:2.5rem;color:var(--slate);">
+        <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:.5rem;"></i>No data found.
+      </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function printTable(){
+  const content = document.getElementById('reportTable').outerHTML;
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>MUNI Clearance Report</title>
+  <style>body{font-family:Arial,sans-serif;font-size:12px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;}th{background:#0b1f3a;color:#fff;}tr:nth-child(even){background:#f5f5f5;}.badge{padding:2px 6px;border-radius:4px;font-weight:bold;}</style>
+  </head><body>
+  <h2 style="color:#0b1f3a;">Muni University Arua — Clearance Report</h2>
+  <p>Generated: ${new Date().toLocaleString()}</p>
+  ${content}</body></html>`);
+  w.document.close(); w.print();
+}
+</script>
+{% endblock %}

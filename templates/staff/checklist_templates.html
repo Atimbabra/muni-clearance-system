@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Manage Checklist — {{ dept_info.name }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1><i class="bi {{ dept_info.icon }}"></i> Manage Checklist</h1>
+  <p>{{ dept_info.name }} — Add or remove checklist items. Changes reflect immediately on all students.</p>
+</div>
+
+<div class="g2" style="align-items:start;">
+
+  <!-- Add new item -->
+  <div class="card">
+    <div class="card-title"><i class="bi bi-plus-circle"></i> Add New Checklist Item</div>
+    <form method="POST" action="{{ url_for('staff.add_template_item') }}" id="addForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="item_text">Item Description</label>
+        <textarea name="item_text" id="item_text" class="form-control"
+                  rows="3" maxlength="255" required
+                  placeholder="e.g. Return all borrowed reference books"></textarea>
+        <div class="fhint" id="charCount">0 / 255 characters</div>
+      </div>
+      <div style="background:var(--amblight);border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:.83rem;color:#92400e;">
+        <i class="bi bi-exclamation-triangle"></i>
+        <strong>Note:</strong> Adding an item will automatically add it as a
+        <em>pending</em> item for <strong>all existing students</strong>.
+      </div>
+      <button type="submit" class="btn btn-green btn-full" id="addBtn">
+        <i class="bi bi-plus-circle"></i> Add Item
+      </button>
+    </form>
+  </div>
+
+  <!-- Current checklist -->
+  <div class="card">
+    <div class="card-title">
+      <i class="bi bi-list-check"></i> Current Checklist
+      <span style="margin-left:auto;font-size:.78rem;font-weight:400;color:var(--slate);">
+        {{ items|selectattr('is_active')|list|length }} active /
+        {{ items|length }} total
+      </span>
+    </div>
+
+    {% if items %}
+    <div style="display:flex;flex-direction:column;gap:.5rem;" id="itemsList">
+      {% for item in items %}
+      <div class="checklist-template-row {% if not item.is_active %}inactive{% endif %}" id="trow_{{ item.id }}">
+        <div style="display:flex;align-items:flex-start;gap:.8rem;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:{% if item.is_active %}var(--cream){% else %}#f5f5f5{% endif %};">
+          <span style="font-size:1.1rem;flex-shrink:0;margin-top:1px;">
+            {% if item.is_active %}✅{% else %}🚫{% endif %}
+          </span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:.87rem;color:{% if item.is_active %}var(--navy){% else %}var(--slate){% endif %};
+                        {% if not item.is_active %}text-decoration:line-through;{% endif %}">
+              {{ item.item_text }}
+            </div>
+            <div style="font-size:.72rem;color:var(--slate);margin-top:2px;">
+              Added {{ item.created_at|date_only }}
+              {% if not item.is_active %}&nbsp;·&nbsp; <span style="color:var(--red);">Removed</span>{% endif %}
+            </div>
+          </div>
+          {% if item.is_active %}
+          <form method="POST" action="{{ url_for('staff.remove_template_item', tid=item.id) }}"
+                onsubmit="return confirm('Remove this item from the template?\nExisting student items will not be deleted.')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-red" title="Remove item">
+              <i class="bi bi-trash"></i> Remove
+            </button>
+          </form>
+          {% else %}
+          <span class="badge br">Inactive</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:2rem;color:var(--slate);">
+      <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:.5rem;"></i>
+      No checklist items yet. Add your first item above.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+// Character counter
+const ta = document.getElementById('item_text');
+const cc = document.getElementById('charCount');
+if(ta && cc){
+  ta.addEventListener('input', function(){
+    const len = this.value.length;
+    cc.textContent = len + ' / 255 characters';
+    cc.style.color = len > 230 ? 'var(--red)' : 'var(--slate)';
+  });
+}
+// Spinner on submit
+document.getElementById('addForm').addEventListener('submit', function(){
+  const btn = document.getElementById('addBtn');
+  btn.innerHTML = '<span class="spinner"></span> Adding…';
+  btn.disabled  = true;
+});
+</script>
+{% endblock %}

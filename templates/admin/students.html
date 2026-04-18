@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Students – Admin{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Student Management</h1><p>View, search, and manage all registered students</p></div>
+
+<div class="card">
+  <form method="GET" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <input type="text" name="q" value="{{ q }}" placeholder="🔍 Name, student no, email…" style="flex:1;min-width:200px;">
+    <select name="status"><option value="">All Status</option><option value="cleared" {{ 'selected' if status=='cleared' }}>Cleared</option><option value="pending" {{ 'selected' if status=='pending' }}>Pending</option></select>
+    <select name="program"><option value="">All Programmes</option>{% for p in PROGRAMS %}<option value="{{ p }}" {{ 'selected' if program==p }}>{{ p }}</option>{% endfor %}</select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button>
+    {% if q or status or program %}<a href="{{ url_for('admin.students') }}" class="btn btn-outline btn-sm">Clear</a>{% endif %}
+  </form>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Student No.</th><th>Name</th><th>Email</th><th>Programme</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+      <tr id="urow_{{ s.id }}">
+        <td>{{ s.student_no }}</td>
+        <td><strong>{{ s.full_name }}</strong></td>
+        <td style="font-size:.8rem;">{{ s.email }}</td>
+        <td style="font-size:.8rem;">{{ s.program }}</td>
+        <td>
+          {% if s.cr_status=='cleared' %}<span class="badge bc">✅ Cleared</span>
+          {% elif s.cr_status %}<span class="badge bp">Pending</span>
+          {% else %}<span class="badge" style="background:#eee;color:#555;">No request</span>{% endif %}
+        </td>
+        <td style="font-size:.78rem;color:var(--slate);">{{ s.created_at|date_only }}</td>
+        <td>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button onclick="toggleUser({{ s.id }}, this)" class="btn btn-sm {{ 'btn-outline-red' if s.is_active else 'btn-green' }}" id="togBtn_{{ s.id }}">
+              {{ 'Suspend' if s.is_active else 'Activate' }}
+            </button>
+            <button onclick="deleteUser({{ s.id }})" class="btn btn-sm btn-red"><i class="bi bi-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--slate);">No students found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+async function toggleUser(uid, btn){
+  if(!confirm('Change this user\'s status?')) return;
+  const r=await fetch(`/admin/toggle-user/${uid}`,{method:'POST'});
+  const d=await r.json();
+  if(d.ok){ btn.textContent=d.is_active?'Suspend':'Activate'; btn.className='btn btn-sm '+(d.is_active?'btn-outline-red':'btn-green'); }
+}
+async function deleteUser(uid){
+  if(!confirm('Permanently delete this student and all their clearance data?')) return;
+  const f=document.createElement('form'); f.method='POST'; f.action=`/admin/delete-user/${uid}`;
+  document.body.appendChild(f); f.submit();
+}
+</script>
+{% endblock %}

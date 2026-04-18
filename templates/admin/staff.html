@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Staff Management — Admin{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Staff Management</h1><p>Create and manage departmental staff accounts</p></div>
+<div class="g2" style="align-items:start;">
+  <div class="card">
+    <div class="card-title"><i class="bi bi-person-plus"></i> Create Staff Account</div>
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      {{ form.hidden_tag() }}
+      <div class="form-group">{{ form.full_name.label }}{{ form.full_name(class="form-control"+(" is-invalid" if form.full_name.errors else ""),placeholder="e.g. Sarah Kemigisha") }}{% for e in form.full_name.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.email.label }}{{ form.email(class="form-control"+(" is-invalid" if form.email.errors else ""),placeholder="staff@muni.ac.ug") }}{% for e in form.email.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.phone.label }}{{ form.phone(class="form-control",placeholder="+256 700 000000") }}</div>
+      <div class="form-group">{{ form.department.label }}{{ form.department(class="form-control"+(" is-invalid" if form.department.errors else "")) }}{% for e in form.department.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.position.label }}{{ form.position(class="form-control"+(" is-invalid" if form.position.errors else ""),placeholder="e.g. Librarian, Finance Officer") }}{% for e in form.position.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.password.label }}<div class="pw-wrap">{{ form.password(class="form-control"+(" is-invalid" if form.password.errors else ""),placeholder="Min. 8 characters",id="sp") }}<button type="button" class="pw-eye" onclick="togglePwd('sp','se')"><i class="bi bi-eye" id="se"></i></button></div>{% for e in form.password.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
+      {{ form.submit(class="btn btn-gold btn-full") }}
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="bi bi-people"></i> Existing Staff ({{ staff|length }})</div>
+    {% for s in staff %}
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);" id="srow_{{ s.id }}">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">{{ s.full_name[0].upper() }}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:.87rem;font-weight:600;">{{ s.full_name }}</div>
+        <div style="font-size:.73rem;color:var(--slate);">{{ s.position }} · {{ DEPARTMENTS[s.department]['name'] if s.department in DEPARTMENTS else s.department }}</div>
+        <div style="font-size:.71rem;color:var(--slate);">{{ s.email }}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+        <span class="badge {{ 'bc' if s.is_active else 'br' }}">{{ 'Active' if s.is_active else 'Suspended' }}</span>
+        <div style="display:flex;gap:3px;">
+          <button onclick="toggleUser({{ s.id }},this)" class="btn btn-sm {{ 'btn-outline-red' if s.is_active else 'btn-green' }}">{{ 'Suspend' if s.is_active else 'Activate' }}</button>
+          <button onclick="deleteUser({{ s.id }})" class="btn btn-sm btn-red"><i class="bi bi-trash"></i></button>
+        </div>
+      </div>
+    </div>
+    {% else %}<div style="color:var(--slate);font-size:.85rem;">No staff accounts yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+async function toggleUser(uid,btn){
+  if(!confirm('Change this user\'s status?'))return;
+  const r=await fetch(`/admin/toggle-user/${uid}`,{method:'POST',headers:{'X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}});
+  const d=await r.json();
+  if(d.ok){btn.textContent=d.is_active?'Suspend':'Activate';btn.className='btn btn-sm '+(d.is_active?'btn-outline-red':'btn-green');}
+}
+async function deleteUser(uid){
+  if(!confirm('Permanently delete this staff account?'))return;
+  const f=document.createElement('form');f.method='POST';f.action=`/admin/delete-user/${uid}`;
+  const t=document.createElement('input');t.type='hidden';t.name='csrf_token';t.value=document.querySelector('meta[name=csrf-token]').content;
+  f.appendChild(t);document.body.appendChild(f);f.submit();
+}
+</script>
+{% endblock %}

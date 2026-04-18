@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Checklist Templates — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Global Checklist Templates</h1>
+  <p>Items added here propagate to ALL students. Choose the department carefully.</p>
+</div>
+
+<div class="g2" style="align-items:start;">
+
+  <!-- Add form -->
+  <div class="card">
+    <div class="card-title"><i class="bi bi-plus-circle"></i> Add Global Checklist Item</div>
+    <div style="background:#fff8e8;border:1px solid #f0c040;border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:.82rem;color:#7a5800;">
+      <i class="bi bi-exclamation-triangle"></i>
+      <strong>Admin action:</strong> Adding an item here adds it to <em>every existing student's</em> clearance checklist immediately.
+      Removing deletes it from students who still have it pending.
+    </div>
+    <form method="POST" action="{{ url_for('admin.add_template') }}" id="addForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label>Department <span style="color:var(--red);">*</span></label>
+        <select name="department" class="form-control" required id="deptSelect">
+          <option value="">-- Select Department --</option>
+          {% for dk, dv in DEPARTMENTS.items() %}
+          <option value="{{ dk }}" {% if dept_filter==dk %}selected{% endif %}>{{ dv.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Item Description <span style="color:var(--red);">*</span></label>
+        <textarea name="item_text" class="form-control" rows="3" maxlength="255" required
+                  placeholder="e.g. Return all borrowed books" id="itemText"></textarea>
+        <div class="fhint" id="charCount">0 / 255</div>
+      </div>
+      <button type="submit" class="btn btn-gold btn-full" id="addBtn">
+        <i class="bi bi-plus-circle"></i> Add to All Students
+      </button>
+    </form>
+  </div>
+
+  <!-- Filter + list -->
+  <div>
+    <!-- Dept filter tabs -->
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem;">
+      <a href="{{ url_for('admin.checklist_templates') }}" class="btn btn-sm {% if not dept_filter %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+      {% for dk, dv in DEPARTMENTS.items() %}
+      <a href="{{ url_for('admin.checklist_templates') }}?dept={{ dk }}"
+         class="btn btn-sm {% if dept_filter==dk %}btn-primary{% else %}btn-outline{% endif %}">
+        <i class="bi {{ dv.icon }}"></i> {{ dv.name }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      {% if items %}
+      <table class="tbl">
+        <thead>
+          <tr><th>Department</th><th>Checklist Item</th><th>Status</th><th>Added</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr style="{% if not item.is_active %}opacity:.55;{% endif %}">
+            <td>
+              <span style="font-size:.8rem;font-weight:600;color:{{ DEPARTMENTS[item.department]['color'] if item.department in DEPARTMENTS else '#333' }};">
+                <i class="bi {{ DEPARTMENTS[item.department]['icon'] if item.department in DEPARTMENTS else 'bi-circle' }}"></i>
+                {{ DEPARTMENTS[item.department]['name'] if item.department in DEPARTMENTS else item.department }}
+              </span>
+            </td>
+            <td style="font-size:.85rem;{% if not item.is_active %}text-decoration:line-through;{% endif %}">
+              {{ item.item_text }}
+            </td>
+            <td>
+              {% if item.is_active %}<span class="badge bc">Active</span>
+              {% else %}<span class="badge br">Removed</span>{% endif %}
+            </td>
+            <td style="font-size:.75rem;color:var(--slate);">{{ item.created_at|date_only }}</td>
+            <td>
+              {% if item.is_active %}
+              <form method="POST" action="{{ url_for('admin.remove_template', tid=item.id) }}"
+                    onsubmit="return confirm('Remove this item? It will be deleted from all students who still have it pending.')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger" title="Remove">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="text-align:center;padding:2rem;color:var(--slate);">
+        <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:.4rem;"></i>
+        No items found. Add your first item on the left.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const ta = document.getElementById('itemText');
+const cc = document.getElementById('charCount');
+if(ta) ta.addEventListener('input', function(){
+  cc.textContent = this.value.length + ' / 255';
+  cc.style.color = this.value.length > 230 ? 'var(--red)' : 'var(--slate)';
+});
+document.getElementById('addForm').addEventListener('submit', function(){
+  const btn = document.getElementById('addBtn');
+  btn.innerHTML = '<span class="spinner"></span> Adding to all students…';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

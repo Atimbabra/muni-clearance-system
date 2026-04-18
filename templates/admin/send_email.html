@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Send Email — Admin{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Send Bulk Email</h1><p>Broadcast messages to students</p></div>
+<div class="g2" style="align-items:start;">
+  <div class="card">
+    <div class="card-title"><i class="bi bi-envelope-paper"></i> Compose Email</div>
+    <form method="POST" id="emailForm">
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        {{ form.audience.label }}
+        {{ form.audience(class="form-control", id="audienceSel", onchange="toggleSpecific(this.value)") }}
+      </div>
+      <div class="form-group" id="specificGroup" style="display:none;">
+        {{ form.emails.label }}
+        <textarea name="emails" class="form-control" placeholder="alice@muni.ac.ug, bob@muni.ac.ug"></textarea>
+      </div>
+      <div class="form-group">
+        {{ form.subject.label }}
+        {{ form.subject(class="form-control"+(" is-invalid" if form.subject.errors else ""),placeholder="Email subject") }}
+        {% for e in form.subject.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.body.label }}
+        {{ form.body(class="form-control"+(" is-invalid" if form.body.errors else ""),rows="8") }}
+        {% for e in form.body.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class="btn btn-gold btn-full", id="sendBtn") }}
+    </form>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title"><i class="bi bi-file-text"></i> Quick Templates</div>
+      <div style="display:flex;flex-direction:column;gap:.6rem;">
+        <button onclick="useTemplate('reminder')" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start;"><i class="bi bi-bell"></i> Clearance Deadline Reminder</button>
+        <button onclick="useTemplate('incomplete')" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start;"><i class="bi bi-exclamation-triangle"></i> Incomplete Clearance Warning</button>
+        <button onclick="useTemplate('congrats')" class="btn btn-outline btn-sm" style="text-align:left;justify-content:flex-start;"><i class="bi bi-trophy"></i> Graduation Congratulations</button>
+      </div>
+    </div>
+    <div class="card" style="background:var(--amblight);border-color:var(--amber);">
+      <div style="font-size:.82rem;color:#92400e;">
+        <i class="bi bi-exclamation-triangle"></i>
+        <strong>Email Configuration</strong><br>
+        Set <code>MAIL_PASSWORD</code> in your <code>.env</code> file to enable sending.
+        Emails are logged to console when not configured.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleSpecific(v){document.getElementById('specificGroup').style.display=v==='specific'?'block':'none';}
+const templates={
+  reminder:{subject:'ACTION REQUIRED: Clearance Deadline Approaching',body:`Dear Student,\n\nThis is a reminder that the deadline for completing your graduation clearance is approaching.\n\nPlease log in to the Muni University Arua Online Clearance System and ensure all outstanding items are resolved.\n\nBest regards,\nMuni University Arua Registrar`},
+  incomplete:{subject:'URGENT: Your Clearance is Incomplete',body:`Dear Student,\n\nOur records show your graduation clearance is not yet complete. Please attend to any outstanding items immediately.\n\nFailure to complete clearance may affect your graduation status.\n\nBest regards,\nMuni University Arua`},
+  congrats:{subject:'Congratulations on Your Graduation Clearance!',body:`Dear Graduate,\n\nCongratulations! You have successfully completed all your graduation clearance requirements.\n\nYou may now collect your clearance certificate and proceed with graduation preparations.\n\nWarm regards,\nMuni University Arua`}
+};
+function useTemplate(k){const t=templates[k];document.querySelector('[name=subject]').value=t.subject;document.querySelector('[name=body]').value=t.body;}
+document.getElementById('emailForm').addEventListener('submit',function(){const b=document.getElementById('sendBtn');b.innerHTML='<span class="spinner"></span> Sending…';b.disabled=true;});
+</script>
+{% endblock %}

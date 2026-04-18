@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — Muni University Arua{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Admin Dashboard</h1>
+  <p>Muni University Arua — Online Clearance System</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon si-navy"><i class="bi bi-mortarboard"></i></div><div><div class="stat-num">{{ total_students }}</div><div class="stat-label">Students</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-gold"><i class="bi bi-people"></i></div><div><div class="stat-num">{{ total_staff }}</div><div class="stat-label">Staff</div></div></div>
+  <div class="stat-card" style="cursor:pointer;" onclick="window.location='{{ url_for('admin.clearance_requests') }}?status=pending_approval'">
+    <div class="stat-icon si-gold"><i class="bi bi-hourglass-split"></i></div>
+    <div><div class="stat-num">{{ total_pending_approval }}</div><div class="stat-label">Pending Approval</div></div>
+    {% if total_pending_approval > 0 %}<span class="badge br" style="font-size:.65rem;">Action needed</span>{% endif %}
+  </div>
+  <div class="stat-card"><div class="stat-icon si-blue"><i class="bi bi-check2-square"></i></div><div><div class="stat-num">{{ total_approved }}</div><div class="stat-label">In Progress</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-green"><i class="bi bi-patch-check"></i></div><div><div class="stat-num">{{ total_cleared }}</div><div class="stat-label">Fully Cleared</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-red"><i class="bi bi-x-circle"></i></div><div><div class="stat-num">{{ total_rejected }}</div><div class="stat-label">Rejected</div></div></div>
+</div>
+
+<!-- Pending approval alert -->
+{% if total_pending_approval > 0 %}
+<div class="card" style="border-left:4px solid var(--gold);background:#fffbf0;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;">
+    <div style="display:flex;align-items:center;gap:.8rem;">
+      <i class="bi bi-bell-fill" style="color:var(--gold);font-size:1.4rem;"></i>
+      <div>
+        <strong>{{ total_pending_approval }} clearance request{{ 's' if total_pending_approval != 1 }} awaiting your approval</strong>
+        <div style="font-size:.82rem;color:var(--slate);">Students are waiting. Review and approve or reject each request.</div>
+      </div>
+    </div>
+    <a href="{{ url_for('admin.clearance_requests') }}?status=pending_approval" class="btn btn-gold">
+      <i class="bi bi-check2-all"></i> Review Requests
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<div class="g2">
+  <!-- Department stats -->
+  <div class="card">
+    <div class="card-title"><i class="bi bi-bar-chart"></i> Department Progress</div>
+    {% for dk, ds in dept_stats.items() %}
+    <div style="margin-bottom:.9rem;">
+      <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:4px;">
+        <span><i class="bi {{ DEPARTMENTS[dk].icon }}" style="color:{{ DEPARTMENTS[dk].color }};margin-right:5px;"></i>{{ DEPARTMENTS[dk].name }}</span>
+        <strong>{{ ds.cleared }}/{{ ds.total }} ({{ ds.pct }}%)</strong>
+      </div>
+      <div class="prg-wrap"><div class="prg-bar" style="width:{{ ds.pct }}%"></div></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Recent activity -->
+  <div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title"><i class="bi bi-patch-check"></i> Recently Cleared</div>
+      {% if recent_cleared %}
+      {% for user, cr in recent_cleared %}
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.84rem;">
+        <div><strong>{{ user.full_name }}</strong><br><span style="color:var(--slate);font-size:.75rem;">{{ user.student_no }}</span></div>
+        <span style="color:var(--green);font-size:.78rem;">{{ cr.completed_at|date_only }}</span>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div style="color:var(--slate);font-size:.85rem;">No cleared students yet.</div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="bi bi-person-plus"></i> Recent Registrations</div>
+      {% if recent_reg %}
+      {% for u in recent_reg %}
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.84rem;">
+        <div><strong>{{ u.full_name }}</strong><br><span style="color:var(--slate);font-size:.75rem;">{{ u.student_no }}</span></div>
+        <span style="font-size:.78rem;color:var(--slate);">{{ u.created_at|date_only }}</span>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div style="color:var(--slate);font-size:.85rem;">No registrations yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem;">
+  <a href="{{ url_for('admin.clearance_requests') }}" class="btn btn-primary"><i class="bi bi-check2-all"></i> Clearance Requests</a>
+  <a href="{{ url_for('admin.checklist_templates') }}" class="btn btn-outline"><i class="bi bi-list-check"></i> Manage Checklist</a>
+  <a href="{{ url_for('admin.students') }}" class="btn btn-outline"><i class="bi bi-mortarboard"></i> Students</a>
+  <a href="{{ url_for('admin.staff') }}" class="btn btn-outline"><i class="bi bi-people"></i> Staff</a>
+  <a href="{{ url_for('admin.reports') }}" class="btn btn-outline"><i class="bi bi-bar-chart"></i> Reports</a>
+</div>
+{% endblock %}

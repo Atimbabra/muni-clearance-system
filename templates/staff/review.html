@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% block title %}Review — {{ cr.student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ dept_info.name }} Review</h1>
+  <p>{{ cr.student.full_name }} &nbsp;·&nbsp; {{ cr.student.student_no }} &nbsp;·&nbsp; {{ cr.student.program }}</p>
+</div>
+
+<!-- Progress -->
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+    <div>
+      <strong>CLR-{{ '%04d'|format(cr.id) }}</strong>
+      &nbsp;<span class="badge {{ cr.status_badge_class }}">{{ cr.status_label }}</span>
+    </div>
+    <span style="font-size:.85rem;color:var(--slate);">{{ done }}/{{ items|length }} items cleared</span>
+  </div>
+  <div class="prg-wrap" style="margin-top:.6rem;"><div class="prg-bar" style="width:{{ pct }}%"></div></div>
+</div>
+
+<!-- Items list -->
+<div class="card" id="itemsList">
+  <div class="card-title"><i class="bi bi-list-check"></i> Checklist Items
+    <span style="margin-left:auto;font-size:.78rem;font-weight:400;color:var(--slate);">{{ items|length }} items</span>
+  </div>
+
+  {% if cr.status == 'pending_approval' %}
+  <div style="text-align:center;padding:1.5rem;background:#fffbf0;border-radius:8px;color:var(--slate);font-size:.87rem;">
+    <i class="bi bi-hourglass" style="font-size:1.5rem;display:block;margin-bottom:.4rem;"></i>
+    This request is waiting for admin approval. You can add items now but cannot clear them until approved.
+  </div>
+  {% elif items|length == 0 %}
+  <div style="text-align:center;padding:1.5rem;background:var(--cream);border-radius:8px;color:var(--slate);font-size:.87rem;">
+    <i class="bi bi-inbox" style="font-size:1.5rem;display:block;margin-bottom:.4rem;"></i>
+    No checklist items yet. Add items below.
+  </div>
+  {% endif %}
+
+  {% for item in items %}
+  <div class="item-row" id="row_{{ item.id }}" style="display:flex;align-items:flex-start;gap:.8rem;padding:12px;border-radius:8px;margin-bottom:.5rem;border:1px solid var(--border);background:{% if item.status=='cleared' %}#f0faf4{% elif item.status=='rejected' %}#fff5f5{% else %}var(--cream){% endif %};">
+    <span class="item-icon" style="font-size:1.2rem;flex-shrink:0;margin-top:2px;">
+      {% if item.status=='cleared' %}✅{% elif item.status=='rejected' %}❌{% else %}⏳{% endif %}
+    </span>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:.88rem;font-weight:500;">{{ item.item_text }}</div>
+      <div style="font-size:.72rem;color:var(--slate);margin-top:2px;">
+        Source: <strong>{% if item.source=='staff' %}Staff-added{% else %}Admin template{% endif %}</strong>
+        {% if item.remark %} &nbsp;·&nbsp; Remark: <em style="color:var(--red);">{{ item.remark }}</em>{% endif %}
+        {% if item.approved_at %} &nbsp;·&nbsp; {{ item.status|capitalize }} on {{ item.approved_at_str }}{% endif %}
+      </div>
+    </div>
+    <div style="display:flex;gap:.4rem;flex-shrink:0;flex-wrap:wrap;">
+      {% if cr.status == 'approved' %}
+      {% if item.status != 'cleared' %}
+      <button class="btn btn-sm btn-green" onclick="doAction({{ item.id }},'cleared')">✅ Clear</button>
+      {% endif %}
+      {% if item.status != 'rejected' %}
+      <button class="btn btn-sm btn-danger" onclick="openRemark({{ item.id }})">❌ Reject</button>
+      {% endif %}
+      {% if item.status != 'pending' %}
+      <button class="btn btn-sm btn-outline" onclick="doAction({{ item.id }},'pending')">↩ Undo</button>
+      {% endif %}
+      {% endif %}
+      <!-- Remove item (staff can remove any pending item for this student) -->
+      {% if item.status == 'pending' %}
+      <form method="POST" action="{{ url_for('staff.remove_student_item', item_id=item.id) }}"
+            onsubmit="return confirm('Remove this item from this student only?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm" style="background:transparent;border:1px solid var(--slate);color:var(--slate);" title="Remove item">
+          <i class="bi bi-trash"></i>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Add item for this student only -->
+{% if cr.status in ('approved','pending_approval') %}
+<div class="card">
+  <div class="card-title"><i class="bi bi-plus-circle"></i> Add Item for This Student Only
+    <span style="margin-left:auto;font-size:.73rem;font-weight:400;color:var(--slate);">Does not affect other students</span>
+  </div>
+  <form method="POST" action="{{ url_for('staff.add_student_item', req_id=cr.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="display:flex;gap:.6rem;align-items:flex-end;">
+      <div class="form-group" style="flex:1;margin:0;">
+        <label>Item Description</label>
+        <input type="text" name="item_text" class="form-control" maxlength="255" required
+               placeholder="e.g. Return lab coat…">
+      </div>
+      <button type="submit" class="btn btn-primary">Add Item</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<!-- Bulk clear -->
+{% if cr.status == 'approved' and items|length > 0 %}
+<div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+  <button class="btn btn-green" onclick="bulkClearAll()">
+    <i class="bi bi-check-all"></i> Clear All Pending
+  </button>
+  <a href="{{ url_for('staff.all_students') }}" class="btn btn-outline">← Back to Students</a>
+</div>
+{% else %}
+<a href="{{ url_for('staff.all_students') }}" class="btn btn-outline">← Back to Students</a>
+{% endif %}
+
+<!-- Reject remark modal -->
+<div id="remarkModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:1.8rem;max-width:420px;width:90%;margin:auto;">
+    <h3 style="font-family:'Playfair Display',serif;margin-bottom:.8rem;">Reject Item</h3>
+    <div class="form-group">
+      <label>Rejection Remark</label>
+      <textarea id="remarkText" class="form-control" rows="3" placeholder="Reason for rejection…"></textarea>
+    </div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="document.getElementById('remarkModal').style.display='none'">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmReject()">Reject</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let pendingItemId = null;
+
+function doAction(itemId, action, remark) {
+  remark = remark || '';
+  fetch('{{ url_for("staff.action") }}', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': getCSRF()},
+    body: JSON.stringify({item_id: itemId, action: action, remark: remark})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (!d.ok) { alert('Error: ' + (d.error||'Unknown')); return; }
+    const row  = document.getElementById('row_' + itemId);
+    const icon = row.querySelector('.item-icon');
+    if (action === 'cleared') {
+      row.style.background = '#f0faf4'; icon.textContent = '✅';
+    } else if (action === 'rejected') {
+      row.style.background = '#fff5f5'; icon.textContent = '❌';
+    } else {
+      row.style.background = 'var(--cream)'; icon.textContent = '⏳';
+    }
+    if (d.all_cleared) {
+      showToast('🎉 Student is fully cleared!', 'var(--green)');
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      showToast(action === 'cleared' ? '✅ Item cleared' : action === 'rejected' ? '❌ Item rejected' : '↩ Item reset', 'var(--blue)');
+    }
+  })
+  .catch(() => alert('Network error. Please try again.'));
+}
+
+function openRemark(itemId) {
+  pendingItemId = itemId;
+  document.getElementById('remarkText').value = '';
+  document.getElementById('remarkModal').style.display = 'flex';
+}
+function confirmReject() {
+  const remark = document.getElementById('remarkText').value.trim();
+  document.getElementById('remarkModal').style.display = 'none';
+  doAction(pendingItemId, 'rejected', remark);
+}
+
+function bulkClearAll() {
+  if (!confirm('Clear all pending items for this student?')) return;
+  fetch('{{ url_for("staff.bulk_clear") }}', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': getCSRF()},
+    body: JSON.stringify({req_ids: [{{ cr.id }}]})
+  })
+  .then(r => r.json())
+  .then(d => {
+    showToast(d.ok ? '✅ All items cleared' : '❌ Error', d.ok ? 'var(--green)' : 'var(--red)');
+    setTimeout(() => location.reload(), 1200);
+  });
+}
+
+function getCSRF() {
+  return document.querySelector('[name=csrf_token]')?.value || '';
+}
+</script>
+{% endblock %}

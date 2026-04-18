@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Muni University Arua — Clearance{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
+  <a href="{% if current_user.is_authenticated and current_user.role == 'admin' %}{{ url_for('admin.dashboard') }}{% elif current_user.is_authenticated and current_user.role == 'staff' %}{{ url_for('staff.dashboard') }}{% elif current_user.is_authenticated %}{{ url_for('student.dashboard') }}{% else %}{{ url_for('public.index') }}{% endif %}" class="topbar-brand" title="Home — Muni University Arua">
+    <div class="t-logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" fill="#fff" opacity=".95"/>
+        <path d="M2 17l10 5 10-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".7"/>
+        <path d="M2 12l10 5 10-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".85"/>
+      </svg>
+    </div>
+    <div class="t-title">Muni University Arua<small>Online Clearance System</small></div>
+  </a>
+  <div class="t-right">
+    {% if current_user.is_authenticated %}
+      <button class="notif-btn" id="notifBtn" aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+        <span class="notif-badge {% if current_user.unread_notification_count == 0 %}hidden{% endif %}" id="notifBadge">{{ current_user.unread_notification_count }}</span>
+      </button>
+      <span class="t-user">
+        {% if current_user.role == 'admin' %}<i class="bi bi-shield-fill-check" style="color:var(--gold2)"></i>
+        {% elif current_user.role == 'staff' %}<i class="bi bi-person-badge" style="color:var(--gold2)"></i>
+        {% else %}<i class="bi bi-mortarboard" style="color:var(--gold2)"></i>{% endif %}
+        {{ current_user.full_name.split()[0] }}
+      </span>
+      <a href="{% if current_user.role == 'admin' %}{{ url_for('admin.profile') }}{% elif current_user.role == 'staff' %}{{ url_for('staff.profile') }}{% else %}{{ url_for('student.profile') }}{% endif %}" class="t-btn" title="Profile"><i class="bi bi-person-circle"></i></a>
+      <a href="{{ url_for('auth.logout') }}" class="t-btn" title="Logout"><i class="bi bi-box-arrow-right"></i></a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="t-btn">Login</a>
+      <a href="{{ url_for('auth.register') }}" class="t-btn gold">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="np-header">
+    <span><i class="bi bi-bell"></i> Notifications</span>
+    <button onclick="markAllRead()" class="btn btn-sm btn-outline" style="padding:3px 10px;font-size:.74rem;">Mark all read</button>
+  </div>
+  <div class="np-list" id="npList"><div class="np-empty">Loading…</div></div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar {% if not current_user.is_authenticated %}collapsed{% endif %}" id="sidebar">
+  {% if current_user.is_authenticated %}
+    {% if current_user.role == 'student' %}
+      {% set _cr = current_user.clearance_request %}
+      <div class="sb-section">Student Portal</div>
+      <a href="{{ url_for('student.dashboard') }}" class="{{ 'active' if request.endpoint == 'student.dashboard' }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      {% if not _cr %}
+        {# No request yet — show Request Clearance, hide My Clearance #}
+        <a href="{{ url_for('student.request_clearance') }}" class="{{ 'active' if request.endpoint == 'student.request_clearance' }}"><i class="bi bi-send"></i> Request Clearance</a>
+      {% else %}
+        {# Request exists — hide Request Clearance, show My Clearance #}
+        <a href="{{ url_for('student.clearance') }}" class="{{ 'active' if request.endpoint in ('student.clearance','student.request_clearance') }}"><i class="bi bi-check2-square"></i> My Clearance</a>
+        {% if _cr.status == 'cleared' %}
+        <a href="{{ url_for('student.certificate') }}" class="{{ 'active' if request.endpoint == 'student.certificate' }}"><i class="bi bi-file-earmark-pdf"></i> Certificate</a>
+        {% endif %}
+      {% endif %}
+      <a href="{{ url_for('student.profile') }}" class="{{ 'active' if request.endpoint == 'student.profile' }}"><i class="bi bi-person-gear"></i> Profile</a>
+      <div class="sb-section">Account</div>
+      <a href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+
+    {% elif current_user.role == 'staff' %}
+      <div class="sb-section">Staff — {{ DEPARTMENTS[current_user.department]['name'] if current_user.department in DEPARTMENTS else '' }}</div>
+      <a href="{{ url_for('staff.dashboard') }}" class="{{ 'active' if request.endpoint == 'staff.dashboard' }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a href="{{ url_for('staff.all_students') }}" class="{{ 'active' if request.endpoint == 'staff.all_students' }}"><i class="bi bi-people"></i> All Students</a>
+      <a href="{{ url_for('staff.profile') }}" class="{{ 'active' if request.endpoint == 'staff.profile' }}"><i class="bi bi-person-gear"></i> Profile</a>
+      <div class="sb-section">Account</div>
+      <a href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+
+    {% elif current_user.role == 'admin' %}
+      <div class="sb-section">Admin Panel</div>
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a href="{{ url_for('admin.students') }}" class="{{ 'active' if request.endpoint == 'admin.students' }}"><i class="bi bi-mortarboard"></i> Students</a>
+      <a href="{{ url_for('admin.staff') }}" class="{{ 'active' if request.endpoint == 'admin.staff' }}"><i class="bi bi-people"></i> Staff</a>
+      <a href="{{ url_for('admin.reports') }}" class="{{ 'active' if request.endpoint == 'admin.reports' }}"><i class="bi bi-bar-chart"></i> Reports</a>
+      <a href="{{ url_for('admin.send_email_page') }}" class="{{ 'active' if request.endpoint == 'admin.send_email_page' }}"><i class="bi bi-envelope-paper"></i> Send Email</a>
+      <a href="{{ url_for('admin.audit_log') }}" class="{{ 'active' if request.endpoint == 'admin.audit_log' }}"><i class="bi bi-journal-text"></i> Audit Log</a>
+      <a href="{{ url_for('admin.clearance_requests') }}" class="{{ 'active' if request.endpoint == 'admin.clearance_requests' }}"><i class="bi bi-check2-all"></i> Clearance Requests</a>
+      <a href="{{ url_for('admin.checklist_templates') }}" class="{{ 'active' if request.endpoint == 'admin.checklist_templates' }}"><i class="bi bi-list-check"></i> Checklist Mgmt</a>
+      <div class="sb-section">Account</div>
+      <a href="{{ url_for('admin.profile') }}" class="{{ 'active' if request.endpoint == 'admin.profile' }}"><i class="bi bi-person-gear"></i> Profile</a>
+      <a href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    {% endif %}
+  {% else %}
+    <div class="sb-section">Navigation</div>
+    <a href="{{ url_for('public.index') }}"><i class="bi bi-house"></i> Home</a>
+    <a href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+    <a href="{{ url_for('auth.register') }}"><i class="bi bi-person-plus"></i> Register</a>
+  {% endif %}
+  <div class="sb-footer"><small>&copy; {{ now.year }} Muni University Arua</small></div>
+</aside>
+<div class="sb-overlay" id="sbOverlay"></div>
+
+<!-- MAIN -->
+<div class="main-wrap" id="mainWrap" {% if not current_user.is_authenticated %}style="margin-left:0"{% endif %}>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">
+      <i class="bi bi-{% if cat=='success' %}check-circle{% elif cat=='danger' %}exclamation-triangle{% elif cat=='info' %}info-circle{% else %}exclamation-circle{% endif %}"></i>
+      <span>{{ msg }}</span>
+      <button class="flash-close" onclick="this.parentElement.remove()">✕</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <div class="page-body">{% block content %}{% endblock %}</div>
+
+  <footer class="app-footer">
+    <div class="footer-top">
+      <div class="footer-grid">
+        <div class="footer-col footer-brand-col">
+          <div class="footer-logo-wrap">
+            <span class="footer-logo-icon" style="display:inline-flex;width:44px;height:44px;background:var(--gold);border-radius:8px;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;flex-shrink:0;">🎓</span>
+            <div class="footer-brand-name"><strong>Muni University</strong><small>Arua, Uganda</small></div>
+          </div>
+          <p class="footer-tagline">Empowering students through quality education and seamless administrative services in Arua, Uganda.</p>
+          <div class="footer-social">
+            <a href="#" class="footer-social-link" title="Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="footer-social-link" title="Twitter"><i class="bi bi-twitter-x"></i></a>
+            <a href="#" class="footer-social-link" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="footer-social-link" title="YouTube"><i class="bi bi-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h6 class="footer-col-title"><i class="bi bi-link-45deg me-1"></i>Quick Links</h6>
+          <ul class="footer-links-list">
+            <li><a href="{{ url_for('public.index') }}"><i class="bi bi-chevron-right"></i> Home</a></li>
+            <li><a href="{{ url_for('auth.login') }}"><i class="bi bi-chevron-right"></i> Login</a></li>
+            <li><a href="{{ url_for('auth.register') }}"><i class="bi bi-chevron-right"></i> Register</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right"></i> Academic Calendar</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right"></i> Student Portal</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h6 class="footer-col-title"><i class="bi bi-gear me-1"></i>Services</h6>
+          <ul class="footer-links-list">
+            <li><a href="#"><i class="bi bi-chevron-right"></i> Graduation Clearance</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right"></i> Fee Payment</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right"></i> Document Requests</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right"></i> Library Services</a></li>
+            <li><a href="#"><i class="bi bi-chevron-right"></i> Academic Transcripts</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h6 class="footer-col-title"><i class="bi bi-envelope me-1"></i>Contact Us</h6>
+          <ul class="footer-contact-list">
+            <li><i class="bi bi-geo-alt-fill"></i><span>P.O. Box 725, Arua, Uganda</span></li>
+            <li><i class="bi bi-telephone-fill"></i><span>+256 476 420 320</span></li>
+            <li><i class="bi bi-envelope-fill"></i><a href="mailto:info@muni.ac.ug">info@muni.ac.ug</a></li>
+            <li><i class="bi bi-globe"></i><a href="https://www.muni.ac.ug" target="_blank">www.muni.ac.ug</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <div class="footer-copyright">&copy; {{ now.year }} Muni University Arua. All rights reserved.</div>
+        <div class="footer-bottom-links">
+          <a href="#">Privacy Policy</a><span class="footer-divider">|</span>
+          <a href="#">Terms of Use</a><span class="footer-divider">|</span>
+          <a href="#">Accessibility</a><span class="footer-divider">|</span>
+          <a href="#">Contact</a>
+        </div>
+        <div class="footer-built">Muni University Arua <i class="bi bi-heart-fill text-danger ms-1"></i></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+{% if current_user.is_authenticated %}
+<div id="toast-container"></div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Clearance Requests — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Clearance Requests</h1>
+  <p>Review, approve or reject student graduation clearance requests</p>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:1rem;">
+  <form method="GET" style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end;">
+    <div class="form-group" style="margin:0;flex:1;min-width:180px;">
+      <label>Search</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name or student number…">
+    </div>
+    <div class="form-group" style="margin:0;min-width:160px;">
+      <label>Status</label>
+      <select name="status" class="form-control">
+        <option value="">All Statuses</option>
+        <option value="pending_approval" {% if status_filter=='pending_approval' %}selected{% endif %}>Pending Approval</option>
+        <option value="approved"         {% if status_filter=='approved' %}selected{% endif %}>Approved</option>
+        <option value="rejected"         {% if status_filter=='rejected' %}selected{% endif %}>Rejected</option>
+        <option value="cleared"          {% if status_filter=='cleared' %}selected{% endif %}>Cleared</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary" style="margin-top:auto;">Filter</button>
+    <a href="{{ url_for('admin.clearance_requests') }}" class="btn btn-outline" style="margin-top:auto;">Reset</a>
+  </form>
+</div>
+
+<!-- Summary badges -->
+<div class="stats-grid" style="margin-bottom:1rem;">
+  {% for label, s, cls in [
+    ('Pending Approval','pending_approval','bp'),
+    ('Approved','approved','bb'),
+    ('Rejected','rejected','br'),
+    ('Cleared','cleared','bc')
+  ] %}
+  {% set cnt = rows|selectattr('status','equalto',s)|list|length %}
+  <div class="stat-card" style="cursor:pointer;" onclick="window.location='?status={{ s }}'">
+    <div style="flex:1;">
+      <div class="stat-num" style="font-size:1.6rem;">{{ cnt }}</div>
+      <div class="stat-label">{{ label }}</div>
+    </div>
+    <span class="badge {{ cls }}" style="font-size:.7rem;">{{ s }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+{% if rows %}
+<!-- Requests table -->
+<div class="card" style="padding:0;overflow:hidden;">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Programme</th>
+        <th>Submitted</th>
+        <th>Progress</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cr in rows %}
+      <tr>
+        <td>
+          <strong>{{ cr.student.full_name }}</strong><br>
+          <small style="color:var(--slate);">{{ cr.student.student_no }}</small>
+        </td>
+        <td style="font-size:.8rem;">{{ cr.student.program or '—' }}</td>
+        <td style="font-size:.8rem;">{{ cr.submitted_at|date_only }}</td>
+        <td>
+          {% if cr.status in ('approved','cleared') %}
+          <div style="font-size:.75rem;margin-bottom:3px;">{{ cr.cleared_items }}/{{ cr.total_items }}</div>
+          <div class="prg-wrap" style="height:5px;"><div class="prg-bar" style="width:{{ cr.progress_pct }}%"></div></div>
+          {% else %}—{% endif %}
+        </td>
+        <td><span class="badge {{ cr.status_badge_class }}">{{ cr.status_label }}</span></td>
+        <td>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+            {% if cr.status == 'pending_approval' %}
+            <!-- Approve -->
+            <form method="POST" action="{{ url_for('admin.approve_request', req_id=cr.id) }}"
+                  onsubmit="return confirm('Approve clearance request for {{ cr.student.full_name }}?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-green"><i class="bi bi-check-lg"></i> Approve</button>
+            </form>
+            <!-- Reject -->
+            <button class="btn btn-sm btn-danger" onclick="openRejectModal({{ cr.id }}, '{{ cr.student.full_name|e }}')">
+              <i class="bi bi-x-lg"></i> Reject
+            </button>
+            {% elif cr.status in ('approved','cleared') %}
+            <a href="#" class="btn btn-sm btn-outline" style="font-size:.75rem;">
+              <i class="bi bi-eye"></i> {{ cr.progress_pct }}%
+            </a>
+            {% elif cr.status == 'rejected' %}
+            <!-- Re-approve after rejection -->
+            <form method="POST" action="{{ url_for('admin.approve_request', req_id=cr.id) }}"
+                  onsubmit="return confirm('Re-approve this request?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat"></i> Re-approve</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:2.5rem;color:var(--slate);">
+  <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:.5rem;"></i>
+  No clearance requests found.
+</div>
+{% endif %}
+
+<!-- Reject Modal -->
+<div class="modal-backdrop" id="rejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;padding:2rem;max-width:460px;width:90%;margin:auto;">
+    <h3 style="font-family:'Playfair Display',serif;margin-bottom:.3rem;">Reject Request</h3>
+    <p style="color:var(--slate);font-size:.85rem;margin-bottom:1rem;">Rejecting request for: <strong id="rejectName"></strong></p>
+    <form method="POST" id="rejectForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label>Reason for Rejection <span style="color:var(--red);">*</span></label>
+        <textarea name="remark" class="form-control" rows="3" required
+                  placeholder="Explain why the request is being rejected…"></textarea>
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem;">
+        <button type="button" class="btn btn-outline" onclick="closeRejectModal()">Cancel</button>
+        <button type="submit" class="btn btn-danger">Reject Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function openRejectModal(reqId, name) {
+  document.getElementById('rejectName').textContent = name;
+  document.getElementById('rejectForm').action = '/admin/clearance-requests/' + reqId + '/reject';
+  const m = document.getElementById('rejectModal');
+  m.style.display = 'flex';
+}
+function closeRejectModal() {
+  document.getElementById('rejectModal').style.display = 'none';
+}
+document.getElementById('rejectModal').addEventListener('click', function(e) {
+  if (e.target === this) closeRejectModal();
+});
+</script>
+{% endblock %}
