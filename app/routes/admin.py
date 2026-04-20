@@ -354,15 +354,43 @@ def audit_log():
 def reports():
     q      = request.args.get('q', '').lower()
     status = request.args.get('status', '')
-    rows   = (ClearanceRequest.query
-              .options(joinedload(ClearanceRequest.student))
-              .order_by(ClearanceRequest.submitted_at.desc()).all())
+
+    crs = (ClearanceRequest.query
+           .options(joinedload(ClearanceRequest.student))
+           .order_by(ClearanceRequest.submitted_at.desc()).all())
+
+    # Build flat row dicts so the template can access all fields simply
+    rows = []
+    for cr in crs:
+        stu = cr.student
+        if not stu:
+            continue
+        row = {
+            'req_id':       cr.id,
+            'status':       cr.status,
+            'status_label': cr.status_label,
+            'status_badge': cr.status_badge_class,
+            'submitted_at': cr.submitted_at,
+            'completed_at': cr.completed_at,
+            'progress_pct': cr.progress_pct,
+            'cleared':      cr.cleared_items,
+            'total':        cr.total_items,
+            'full_name':    stu.full_name,
+            'email':        stu.email,
+            'student_no':   stu.student_no or '—',
+            'program':      stu.program or '—',
+            'acad_year':    stu.acad_year or '—',
+        }
+        rows.append(row)
+
     if q:
         rows = [r for r in rows
-                if q in r.student.full_name.lower()
-                or q in (r.student.student_no or '').lower()]
+                if q in r['full_name'].lower()
+                or q in r['student_no'].lower()
+                or q in r['email'].lower()]
     if status:
-        rows = [r for r in rows if r.status == status]
+        rows = [r for r in rows if r['status'] == status]
+
     return render_template('admin/reports.html', rows=rows, q=q, status=status)
 
 
