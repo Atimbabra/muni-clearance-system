@@ -1,24 +1,31 @@
 {% extends 'base.html' %}
-{% block title %}Audit Log – Admin{% endblock %}
+{% block title %}Audit Log — Admin{% endblock %}
 {% block content %}
-<div class="page-header"><h1>Audit Log</h1><p>Complete record of all system actions — last 200 entries</p></div>
+<div class="page-header">
+  <h1>Audit Log</h1>
+  <p>Complete record of all system actions — last 200 entries</p>
+</div>
 
 <div class="card">
   <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <input type="text" id="auditSearch" placeholder="🔍 Filter by user, action, or detail…" oninput="filterAudit()" style="flex:1;min-width:200px;">
-    <select id="actionFilter" onchange="filterAudit()">
+    <input type="text" id="auditSearch" class="form-control" placeholder="Search by user, action or detail…"
+           oninput="filterAudit()" style="flex:1;min-width:160px;">
+    <select id="actionFilter" class="form-control" onchange="filterAudit()" style="width:auto;min-width:150px;">
       <option value="">All Actions</option>
       <option>LOGIN</option><option>LOGOUT</option><option>REGISTER</option>
       <option>ITEM_CLEARED</option><option>ITEM_REJECTED</option>
+      <option>CR_APPROVED</option><option>CR_REJECTED</option>
       <option>BULK_CLEAR</option><option>DOWNLOAD_CERT</option>
       <option>PROFILE_UPDATE</option><option>CREATE_STAFF</option>
       <option>TOGGLE_USER</option><option>DELETE_USER</option>
-      <option>BULK_EMAIL</option>
+      <option>BULK_EMAIL</option><option>TEMPLATE_ADD</option>
+      <option>TEMPLATE_REMOVE</option>
     </select>
   </div>
 
-  <div class="tbl-wrap">
-    <table id="auditTable">
+  {% if logs %}
+  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+    <table class="tbl" id="auditTable" style="min-width:560px;">
       <thead>
         <tr>
           <th>#</th>
@@ -31,55 +38,69 @@
       </thead>
       <tbody>
       {% for i, log in logs|enumerate_items %}
-      <tr data-search="{{ (log.full_name or '')|lower }} {{ log.action|lower }} {{ (log.detail or '')|lower }}">
-        <td style="color:var(--slate);font-size:.76rem;">{{ i+1 }}</td>
-        <td style="font-size:.78rem;white-space:nowrap;">{{ log.created_at[:16] }}</td>
+      {% set u = log.user %}
+      <tr data-search="{{ (u.full_name if u else '')|lower }} {{ log.action|lower }} {{ (log.detail or '')|lower }}">
+        <td style="color:var(--slate);font-size:.76rem;">{{ i + 1 }}</td>
+        <td style="font-size:.78rem;white-space:nowrap;">{{ log.created_at|dt }}</td>
         <td>
-          {% if log.full_name %}
-            <strong style="font-size:.85rem;">{{ log.full_name }}</strong>
+          {% if u %}
+            <strong style="font-size:.84rem;">{{ u.full_name }}</strong><br>
+            <small style="color:var(--slate);font-size:.72rem;">{{ u.email }}</small>
           {% else %}
             <span style="color:var(--slate);font-size:.82rem;">System</span>
           {% endif %}
         </td>
         <td>
-          {% if log.role %}
-            <span class="badge {{ 'si-navy' if log.role=='admin' else ('si-blue' if log.role=='staff' else 'si-green') }}"
-              style="background:{% if log.role=='admin' %}rgba(11,31,58,.1){% elif log.role=='staff' %}var(--blight){% else %}var(--glight){% endif %};color:{% if log.role=='admin' %}var(--navy){% elif log.role=='staff' %}var(--blue){% else %}var(--green){% endif %};">
-              {{ log.role|capitalize }}
+          {% if u %}
+            <span class="badge {% if u.role=='admin' %}bp{% elif u.role=='staff' %}bb{% else %}bc{% endif %}"
+                  style="font-size:.7rem;">
+              {{ u.role|capitalize }}
             </span>
           {% endif %}
         </td>
         <td>
-          <span style="font-family:monospace;font-size:.78rem;padding:2px 7px;border-radius:4px;
-            background:{% if 'LOGIN' in log.action %}var(--blight){% elif 'CLEAR' in log.action or 'CERT' in log.action %}var(--glight){% elif 'DELETE' in log.action or 'REJECT' in log.action %}var(--rlight){% else %}var(--amblight){% endif %};
-            color:{% if 'LOGIN' in log.action %}var(--blue){% elif 'CLEAR' in log.action or 'CERT' in log.action %}var(--green){% elif 'DELETE' in log.action or 'REJECT' in log.action %}var(--red){% else %}#92400e{% endif %};">
-            {{ log.action }}
-          </span>
+          {% if 'LOGIN' in log.action or 'LOGOUT' in log.action %}
+            <span class="badge bb" style="font-size:.7rem;font-family:monospace;">{{ log.action }}</span>
+          {% elif 'CLEAR' in log.action or 'CERT' in log.action or 'APPROV' in log.action %}
+            <span class="badge bc" style="font-size:.7rem;font-family:monospace;">{{ log.action }}</span>
+          {% elif 'DELETE' in log.action or 'REJECT' in log.action %}
+            <span class="badge br" style="font-size:.7rem;font-family:monospace;">{{ log.action }}</span>
+          {% else %}
+            <span class="badge bp" style="font-size:.7rem;font-family:monospace;">{{ log.action }}</span>
+          {% endif %}
         </td>
-        <td style="font-size:.8rem;color:var(--slate);">{{ log.detail or '—' }}</td>
+        <td style="font-size:.8rem;color:var(--slate);max-width:200px;word-break:break-word;">{{ log.detail or '—' }}</td>
       </tr>
-      {% else %}
-      <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--slate);">No audit entries yet.</td></tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
-  <div id="auditNone" style="display:none;text-align:center;padding:1.5rem;color:var(--slate);">No matching entries.</div>
+  <div id="auditNone" style="display:none;text-align:center;padding:1.5rem;color:var(--slate);">
+    No matching entries.
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:2rem;color:var(--slate);">
+    <i class="bi bi-journal-x" style="font-size:2.5rem;display:block;margin-bottom:.5rem;"></i>
+    No audit entries yet. Actions will appear here as users interact with the system.
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
+
 {% block extra_js %}
 <script>
-function filterAudit(){
+function filterAudit() {
   const q  = document.getElementById('auditSearch').value.toLowerCase();
   const ac = document.getElementById('actionFilter').value.toLowerCase();
-  let v = 0;
-  document.querySelectorAll('#auditTable tbody tr').forEach(r=>{
-    const s = r.dataset.search || '';
+  let shown = 0;
+  document.querySelectorAll('#auditTable tbody tr').forEach(function(r) {
+    const s    = (r.dataset.search || '').toLowerCase();
     const show = (!q || s.includes(q)) && (!ac || s.includes(ac));
     r.style.display = show ? '' : 'none';
-    if(show) v++;
+    if (show) shown++;
   });
-  document.getElementById('auditNone').style.display = v ? 'none' : 'block';
+  const none = document.getElementById('auditNone');
+  if (none) none.style.display = shown ? 'none' : 'block';
 }
 </script>
 {% endblock %}

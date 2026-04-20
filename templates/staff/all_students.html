@@ -2,61 +2,67 @@
 {% block title %}All Students — {{ dept_info.name }}{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h1>All Students — {{ dept_info.name }}</h1>
-  <p>{{ students|length }} student(s) with clearance requests</p>
+  <h1>All Students</h1>
+  <p>{{ dept_info.name }} &nbsp;·&nbsp; {{ students|length }} student(s)</p>
 </div>
 
 <div class="card" style="margin-bottom:1rem;">
   <form method="GET" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;">
-    <div class="form-group" style="margin:0;flex:1;min-width:160px;">
+    <div class="form-group" style="margin:0;flex:1;min-width:150px;">
       <label>Search</label>
       <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name or student number…">
     </div>
-    <div class="form-group" style="margin:0;min-width:140px;">
+    <div class="form-group" style="margin:0;min-width:130px;">
       <label>Status</label>
       <select name="status" class="form-control">
         <option value="">All</option>
         <option value="pending" {% if status_f=='pending' %}selected{% endif %}>Has Pending</option>
-        <option value="cleared" {% if status_f=='cleared' %}selected{% endif %}>Fully Cleared</option>
+        <option value="cleared" {% if status_f=='cleared' %}selected{% endif %}>Dept Cleared</option>
       </select>
     </div>
-    <button type="submit" class="btn btn-primary" style="margin-top:auto;">Filter</button>
+    <button type="submit" class="btn btn-primary" style="margin-top:auto;">Search</button>
     <a href="{{ url_for('staff.all_students') }}" class="btn btn-outline" style="margin-top:auto;">Reset</a>
   </form>
 </div>
 
-<div class="card" style="padding:0;overflow:hidden;">
-  {% if students %}
-  <table class="tbl">
-    <thead><tr><th>Student</th><th>Programme</th><th>My Dept Items</th><th>Overall</th><th>Request Status</th><th></th></tr></thead>
-    <tbody>
-      {% for stu, cr, dept_done, dept_total in students %}
-      <tr>
-        <td><strong>{{ stu.full_name }}</strong><br><small style="color:var(--slate);">{{ stu.student_no }}</small></td>
-        <td style="font-size:.8rem;">{{ stu.program or '—' }}</td>
-        <td>
-          {% if dept_total > 0 %}
-          <div style="font-size:.78rem;margin-bottom:3px;">{{ dept_done }}/{{ dept_total }}</div>
-          <div class="prg-wrap" style="height:4px;"><div class="prg-bar" style="width:{{ (dept_done/dept_total*100)|int }}%"></div></div>
+{% if students %}
+<div style="display:flex;flex-direction:column;gap:.6rem;">
+  {% for stu, cr, dept_done, dept_total in students %}
+  {% set dept_pct = (dept_done / dept_total * 100)|int if dept_total > 0 else 0 %}
+  <div class="card" style="padding:1rem 1.2rem;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;flex-wrap:wrap;">
+      <div style="flex:1;min-width:160px;">
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:3px;">
+          <strong style="font-size:.92rem;">{{ stu.full_name }}</strong>
+          <span class="badge {{ cr.status_badge_class }}" style="font-size:.68rem;">{{ cr.status_label }}</span>
+        </div>
+        <div style="font-size:.76rem;color:var(--slate);margin-bottom:6px;">
+          {{ stu.student_no }} &nbsp;·&nbsp; {{ stu.program or '—' }}
+        </div>
+        <!-- Dept progress -->
+        <div style="font-size:.76rem;margin-bottom:3px;">
+          <span style="color:var(--slate);">{{ dept_info.name }}:</span>
+          {% if dept_total == 0 %}
+            <span style="color:var(--slate);">No items yet</span>
           {% else %}
-          <span style="color:var(--slate);font-size:.78rem;">No items</span>
+            <strong style="color:var(--navy);">{{ dept_done }}/{{ dept_total }}</strong> cleared
+            <div class="prg-wrap" style="height:4px;margin-top:4px;max-width:160px;">
+              <div class="prg-bar" style="width:{{ dept_pct }}%"></div>
+            </div>
           {% endif %}
-        </td>
-        <td>
-          <div style="font-size:.78rem;">{{ cr.cleared_items }}/{{ cr.total_items }}</div>
-          <div class="prg-wrap" style="height:4px;"><div class="prg-bar" style="width:{{ cr.progress_pct }}%"></div></div>
-        </td>
-        <td><span class="badge {{ cr.status_badge_class }}">{{ cr.status_label }}</span></td>
-        <td><a href="{{ url_for('staff.review', req_id=cr.id) }}" class="btn btn-sm btn-primary">Review</a></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <div style="text-align:center;padding:2.5rem;color:var(--slate);">
-    <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:.4rem;"></i>
-    No students found.
+        </div>
+      </div>
+      <a href="{{ url_for('staff.review', req_id=cr.id) }}" class="btn btn-primary" style="padding:8px 18px;font-size:.83rem;align-self:center;">
+        Review
+      </a>
+    </div>
   </div>
-  {% endif %}
+  {% endfor %}
 </div>
+{% else %}
+<div class="card" style="text-align:center;padding:2.5rem;color:var(--slate);">
+  <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:.5rem;"></i>
+  No students found.
+</div>
+{% endif %}
 {% endblock %}

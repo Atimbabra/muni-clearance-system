@@ -36,29 +36,29 @@ def muni_email(form, field):
 
 
 class LoginForm(FlaskForm):
-    email    = StringField('Email Address',
+    email    = StringField('Email Address*',
                            validators=[DataRequired(), Email()])
-    password = PasswordField('Password',
+    password = PasswordField('Password*',
                              validators=[DataRequired()])
     remember = BooleanField('Remember Me')
     submit   = SubmitField('Sign In')
 
 
 class RegisterForm(FlaskForm):
-    student_no = StringField('Student Number',
+    student_no = StringField('Student Number*',
                              validators=[DataRequired(), Length(max=50)])
-    full_name  = StringField('Full Name',
+    full_name  = StringField('Full Name*',
                              validators=[DataRequired(), Length(min=3, max=120)])
-    email      = StringField('MUNI Email Address',
+    email      = StringField('MUNI Email Address*',
                              validators=[DataRequired(), Email(), muni_email])
     phone      = TelField('Phone Number')
-    program    = SelectField('Programme of Study',
+    program    = SelectField('Programme of Study*',
                              choices=PROGRAMS, validators=[DataRequired()])
-    acad_year  = SelectField('Academic Year',
+    acad_year  = SelectField('Academic Year*',
                              choices=YEARS,    validators=[DataRequired()])
-    password   = PasswordField('Password',
+    password   = PasswordField('Password*',
                                validators=[DataRequired(), Length(min=8)])
-    confirm    = PasswordField('Confirm Password',
+    confirm    = PasswordField('Confirm Password*',
                                validators=[DataRequired(),
                                            EqualTo('password', message='Passwords must match')])
     submit     = SubmitField('Create Account')
@@ -75,15 +75,15 @@ class RegisterForm(FlaskForm):
 
 
 class ForgotPasswordForm(FlaskForm):
-    email  = StringField('Email Address',
+    email  = StringField('Email Address*',
                          validators=[DataRequired(), Email()])
     submit = SubmitField('Send Reset Link')
 
 
 class ResetPasswordForm(FlaskForm):
-    password = PasswordField('New Password',
+    password = PasswordField('New Password*',
                              validators=[DataRequired(), Length(min=8)])
-    confirm  = PasswordField('Confirm New Password',
+    confirm  = PasswordField('Confirm New Password*',
                              validators=[DataRequired(),
                                          EqualTo('password', message='Passwords must match')])
     submit   = SubmitField('Reset Password')

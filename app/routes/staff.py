@@ -3,6 +3,7 @@ from flask import (Blueprint, render_template, redirect, url_for,
                    flash, request, jsonify)
 from flask_login import login_required, current_user
 
+from sqlalchemy.orm import joinedload
 from ..extensions import db
 from ..models.clearance import ClearanceRequest, ChecklistItem
 from ..models.user import User
@@ -69,9 +70,10 @@ def dashboard():
 def review(req_id):
     dept  = current_user.department
     cr    = ClearanceRequest.query.get_or_404(req_id)
-    items = ChecklistItem.query.filter_by(
-        request_id=req_id, department=dept
-    ).order_by(ChecklistItem.id).all()
+    items = (ChecklistItem.query
+             .filter_by(request_id=req_id, department=dept)
+             .options(joinedload(ChecklistItem.approver))
+             .order_by(ChecklistItem.id).all())
     done = sum(1 for i in items if i.status == 'cleared')
     pct  = int(done / len(items) * 100) if items else 0
     return render_template('staff/review.html',

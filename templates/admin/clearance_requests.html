@@ -3,17 +3,17 @@
 {% block content %}
 <div class="page-header">
   <h1>Clearance Requests</h1>
-  <p>Review, approve or reject student graduation clearance requests</p>
+  <p>Approve or reject student graduation clearance requests</p>
 </div>
 
 <!-- Filters -->
 <div class="card" style="margin-bottom:1rem;">
-  <form method="GET" style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end;">
-    <div class="form-group" style="margin:0;flex:1;min-width:180px;">
+  <form method="GET" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;">
+    <div class="form-group" style="margin:0;flex:1;min-width:160px;">
       <label>Search</label>
       <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name or student number…">
     </div>
-    <div class="form-group" style="margin:0;min-width:160px;">
+    <div class="form-group" style="margin:0;min-width:150px;">
       <label>Status</label>
       <select name="status" class="form-control">
         <option value="">All Statuses</option>
@@ -28,87 +28,77 @@
   </form>
 </div>
 
-<!-- Summary badges -->
+<!-- Summary counts -->
 <div class="stats-grid" style="margin-bottom:1rem;">
-  {% for label, s, cls in [
-    ('Pending Approval','pending_approval','bp'),
-    ('Approved','approved','bb'),
-    ('Rejected','rejected','br'),
-    ('Cleared','cleared','bc')
-  ] %}
-  {% set cnt = rows|selectattr('status','equalto',s)|list|length %}
+  {% for label, s, cls in [('Pending Approval','pending_approval','bp'),('Approved','approved','bb'),('Rejected','rejected','br'),('Cleared','cleared','bc')] %}
   <div class="stat-card" style="cursor:pointer;" onclick="window.location='?status={{ s }}'">
-    <div style="flex:1;">
-      <div class="stat-num" style="font-size:1.6rem;">{{ cnt }}</div>
-      <div class="stat-label">{{ label }}</div>
-    </div>
-    <span class="badge {{ cls }}" style="font-size:.7rem;">{{ s }}</span>
+    <div><div class="stat-num" style="font-size:1.5rem;">{{ rows|selectattr('status','equalto',s)|list|length }}</div><div class="stat-label">{{ label }}</div></div>
+    <span class="badge {{ cls }}" style="font-size:.7rem;margin-left:auto;">{{ s.replace('_',' ') }}</span>
   </div>
   {% endfor %}
 </div>
 
 {% if rows %}
-<!-- Requests table -->
-<div class="card" style="padding:0;overflow:hidden;">
-  <table class="tbl">
-    <thead>
-      <tr>
-        <th>Student</th>
-        <th>Programme</th>
-        <th>Submitted</th>
-        <th>Progress</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for cr in rows %}
-      <tr>
-        <td>
-          <strong>{{ cr.student.full_name }}</strong><br>
-          <small style="color:var(--slate);">{{ cr.student.student_no }}</small>
-        </td>
-        <td style="font-size:.8rem;">{{ cr.student.program or '—' }}</td>
-        <td style="font-size:.8rem;">{{ cr.submitted_at|date_only }}</td>
-        <td>
+<!-- Card list — works on all screen sizes -->
+<div style="display:flex;flex-direction:column;gap:.7rem;">
+  {% for cr in rows %}
+  <div class="card" style="padding:1rem 1.2rem;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;flex-wrap:wrap;">
+      <!-- Student info -->
+      <div style="flex:1;min-width:180px;">
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:4px;">
+          <strong style="font-size:.95rem;">{{ cr.student.full_name }}</strong>
+          <span class="badge {{ cr.status_badge_class }}">{{ cr.status_label }}</span>
+        </div>
+        <div style="font-size:.78rem;color:var(--slate);line-height:1.6;">
+          <span>{{ cr.student.student_no }}</span> &nbsp;·&nbsp;
+          <span>{{ cr.student.program or '—' }}</span><br>
+          Submitted: {{ cr.submitted_at|date_only }}
           {% if cr.status in ('approved','cleared') %}
-          <div style="font-size:.75rem;margin-bottom:3px;">{{ cr.cleared_items }}/{{ cr.total_items }}</div>
-          <div class="prg-wrap" style="height:5px;"><div class="prg-bar" style="width:{{ cr.progress_pct }}%"></div></div>
-          {% else %}—{% endif %}
-        </td>
-        <td><span class="badge {{ cr.status_badge_class }}">{{ cr.status_label }}</span></td>
-        <td>
-          <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
-            {% if cr.status == 'pending_approval' %}
-            <!-- Approve -->
-            <form method="POST" action="{{ url_for('admin.approve_request', req_id=cr.id) }}"
-                  onsubmit="return confirm('Approve clearance request for {{ cr.student.full_name }}?')">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-sm btn-green"><i class="bi bi-check-lg"></i> Approve</button>
-            </form>
-            <!-- Reject -->
-            <button class="btn btn-sm btn-danger" onclick="openRejectModal({{ cr.id }}, '{{ cr.student.full_name|e }}')">
-              <i class="bi bi-x-lg"></i> Reject
-            </button>
-            {% elif cr.status in ('approved','cleared') %}
-            <a href="#" class="btn btn-sm btn-outline" style="font-size:.75rem;">
-              <i class="bi bi-eye"></i> {{ cr.progress_pct }}%
-            </a>
-            {% elif cr.status == 'rejected' %}
-            <!-- Re-approve after rejection -->
-            <form method="POST" action="{{ url_for('admin.approve_request', req_id=cr.id) }}"
-                  onsubmit="return confirm('Re-approve this request?')">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat"></i> Re-approve</button>
-            </form>
-            {% endif %}
-          </div>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+          &nbsp;·&nbsp; Progress: <strong>{{ cr.cleared_items }}/{{ cr.total_items }} ({{ cr.progress_pct }}%)</strong>
+          {% endif %}
+        </div>
+        {% if cr.admin_remark %}
+        <div style="margin-top:6px;font-size:.78rem;color:var(--red);background:#fff5f5;padding:5px 10px;border-radius:6px;border-left:3px solid var(--red);">
+          Rejection reason: {{ cr.admin_remark }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;flex-shrink:0;">
+        {% if cr.status == 'pending_approval' %}
+        <form method="POST" action="{{ url_for('admin.approve_request', req_id=cr.id) }}"
+              onsubmit="return confirm('Approve clearance request for {{ cr.student.full_name|e }}?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-green" style="padding:7px 16px;font-size:.83rem;">
+            <i class="bi bi-check-lg"></i> Approve
+          </button>
+        </form>
+        <button class="btn btn-danger" style="padding:7px 16px;font-size:.83rem;"
+                onclick="openRejectModal({{ cr.id }}, '{{ cr.student.full_name|e }}')">
+          <i class="bi bi-x-lg"></i> Reject
+        </button>
+        {% elif cr.status == 'rejected' %}
+        <form method="POST" action="{{ url_for('admin.approve_request', req_id=cr.id) }}"
+              onsubmit="return confirm('Re-approve this request?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary" style="padding:7px 14px;font-size:.83rem;">
+            <i class="bi bi-arrow-repeat"></i> Re-approve
+          </button>
+        </form>
+        {% elif cr.status in ('approved','cleared') %}
+        <div class="prg-wrap" style="width:80px;height:6px;margin:auto 0;">
+          <div class="prg-bar" style="width:{{ cr.progress_pct }}%;"></div>
+        </div>
+        <span style="font-size:.78rem;color:var(--slate);">{{ cr.progress_pct }}%</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
 </div>
+
 {% else %}
 <div class="card" style="text-align:center;padding:2.5rem;color:var(--slate);">
   <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:.5rem;"></i>
@@ -117,10 +107,10 @@
 {% endif %}
 
 <!-- Reject Modal -->
-<div class="modal-backdrop" id="rejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:14px;padding:2rem;max-width:460px;width:90%;margin:auto;">
-    <h3 style="font-family:'Playfair Display',serif;margin-bottom:.3rem;">Reject Request</h3>
-    <p style="color:var(--slate);font-size:.85rem;margin-bottom:1rem;">Rejecting request for: <strong id="rejectName"></strong></p>
+<div id="rejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;padding:1rem;overflow-y:auto;">
+  <div style="background:#fff;border-radius:14px;padding:1.6rem;max-width:440px;margin:2rem auto;">
+    <h3 style="font-family:'Playfair Display',serif;margin-bottom:.3rem;font-size:1.1rem;">Reject Request</h3>
+    <p style="color:var(--slate);font-size:.84rem;margin-bottom:1rem;">Rejecting for: <strong id="rejectName"></strong></p>
     <form method="POST" id="rejectForm">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="form-group">
@@ -130,25 +120,25 @@
       </div>
       <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem;">
         <button type="button" class="btn btn-outline" onclick="closeRejectModal()">Cancel</button>
-        <button type="submit" class="btn btn-danger">Reject Request</button>
+        <button type="submit" class="btn btn-danger">Confirm Reject</button>
       </div>
     </form>
   </div>
 </div>
 {% endblock %}
+
 {% block extra_js %}
 <script>
 function openRejectModal(reqId, name) {
   document.getElementById('rejectName').textContent = name;
   document.getElementById('rejectForm').action = '/admin/clearance-requests/' + reqId + '/reject';
-  const m = document.getElementById('rejectModal');
-  m.style.display = 'flex';
+  document.getElementById('rejectModal').style.display = 'block';
 }
 function closeRejectModal() {
   document.getElementById('rejectModal').style.display = 'none';
 }
-document.getElementById('rejectModal').addEventListener('click', function(e) {
-  if (e.target === this) closeRejectModal();
+document.getElementById('rejectModal').addEventListener('click', function(e){
+  if(e.target===this) closeRejectModal();
 });
 </script>
 {% endblock %}

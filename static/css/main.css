@@ -38,49 +38,105 @@ body {
 }
 
 /* ── TOPBAR ────────────────────────────────────────────────────────────────── */
+/* ── Topbar ─────────────────────────────────────────────────────────────── */
 .topbar {
   position: fixed; top: 0; left: 0; right: 0;
   height: var(--th);
   background: var(--navy);
-  display: flex; align-items: center;
-  padding: 0 1.2rem; gap: 0.8rem;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 .8rem;
   z-index: 300;
   box-shadow: 0 2px 16px rgba(0,0,0,.3);
+  gap: 8px;
 }
-.topbar-brand {
-  display: flex; align-items: center; gap: 10px;
-  text-decoration: none; flex: 1; min-width: 0;
-}
-.t-logo {
-  width: 36px; height: 36px;
-  background: var(--gold); border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 17px; flex-shrink: 0;
-}
-.t-title {
-  color: #fff;
-  font-family: 'Playfair Display', serif;
-  font-size: 1rem; line-height: 1.2; white-space: nowrap;
-}
-.t-title small {
-  color: var(--gold2); font-size: .66rem; display: block;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 300; letter-spacing: .05em;
+/* Left section: hamburger + logo */
+.t-left {
+  display: flex; align-items: center; gap: 6px;
+  flex-shrink: 0; min-width: 0;
 }
 .hamburger {
   background: none; border: none; color: #fff;
   font-size: 1.4rem; cursor: pointer;
-  padding: 4px 8px; border-radius: 6px;
-  display: flex; align-items: center;
-  transition: background var(--transition);
+  padding: 4px 7px; border-radius: 6px;
+  display: flex; align-items: center; flex-shrink: 0;
+  transition: background .2s;
 }
-.hamburger:hover { background: rgba(255,255,255,.1); }
-.t-right { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
-.t-user  { color: rgba(255,255,255,.75); font-size: .82rem; display: flex; align-items: center; gap: 6px; }
-.t-btn   { color: rgba(255,255,255,.75); text-decoration: none; padding: 5px 12px; border-radius: 6px; font-size: .82rem; font-weight: 500; transition: all .2s; border: 1px solid transparent; }
-.t-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
-.t-btn.gold  { background: var(--gold); color: #fff; border-color: var(--gold); }
-.t-btn.gold:hover { background: #b07a1a; }
+.hamburger:hover { background: rgba(255,255,255,.15); }
+.topbar-brand {
+  display: flex; align-items: center; gap: 8px;
+  text-decoration: none; min-width: 0;
+}
+.t-logo {
+  width: 34px; height: 34px; flex-shrink: 0;
+  background: var(--gold); border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+}
+.t-title {
+  color: #fff;
+  font-family: 'Playfair Display', serif;
+  font-size: .95rem; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.t-sub { color: var(--gold2); }
+
+/* Right section: user chip + icons */
+.t-right {
+  display: flex; align-items: center; gap: 4px;
+  flex-shrink: 0;
+}
+/* User name/role chip */
+.t-chip {
+  display: flex; flex-direction: column; align-items: flex-end;
+  padding: 0 6px; border-right: 1px solid rgba(255,255,255,.15);
+  margin-right: 2px;
+}
+.t-chip-name {
+  color: #fff; font-size: .82rem; font-weight: 600; line-height: 1.2;
+  white-space: nowrap;
+}
+.t-chip-role {
+  color: var(--gold2); font-size: .65rem; font-weight: 400;
+  line-height: 1.2;
+}
+/* Icon buttons */
+.t-icon-btn {
+  color: rgba(255,255,255,.8); text-decoration: none;
+  width: 36px; height: 36px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; transition: background .2s; flex-shrink: 0;
+}
+.t-icon-btn:hover { background: rgba(255,255,255,.15); color: #fff; }
+.t-logout:hover   { background: rgba(192,57,43,.3); color: #ff8a80; }
+/* Notification bell */
+.notif-btn {
+  position: relative; background: none; border: none;
+  color: rgba(255,255,255,.8); font-size: 1.15rem;
+  cursor: pointer; width: 36px; height: 36px;
+  border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; transition: background .2s; flex-shrink: 0;
+}
+.notif-btn:hover { background: rgba(255,255,255,.15); }
+/* Guest buttons */
+.t-text-btn {
+  color: rgba(255,255,255,.8); text-decoration: none;
+  padding: 6px 12px; border-radius: 6px; font-size: .82rem;
+  font-weight: 500; border: 1px solid rgba(255,255,255,.2);
+  transition: all .2s; white-space: nowrap;
+}
+.t-text-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+.t-text-btn-gold  { background: var(--gold); border-color: var(--gold); color: #fff; }
+.t-text-btn-gold:hover { background: #b07a1a; }
+
+/* ── Mobile topbar ≤480px ─────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .topbar { padding: 0 .6rem; gap: 4px; }
+  .t-title { display: none; }
+  .t-chip  { display: none; }
+  .t-icon-btn, .notif-btn { width: 34px; height: 34px; font-size: 1rem; }
+}
+@media (max-width: 360px) {
+  .t-text-btn { padding: 5px 8px; font-size: .78rem; }
+}
 
 /* ── Notification Bell ─────────────────────────────────────────────────────── */
 .notif-btn {
@@ -315,6 +371,32 @@ footer { text-align: center; padding: 1rem; font-size: .74rem; color: var(--slat
   .stats-grid { grid-template-columns: 1fr; }
   .page-header h1 { font-size: 1.3rem; }
 }
+
+
+/* ── Responsive table scroll wrapper ─────────────────────────────────── */
+.tbl-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius);
+}
+.tbl {
+  width: 100%;
+  min-width: 520px;   /* prevents columns from collapsing below readable size */
+  border-collapse: collapse;
+  font-size: .84rem;
+}
+.tbl thead tr { background: var(--navy); color: #fff; }
+.tbl th {
+  padding: 10px 12px; font-weight: 600; font-size: .78rem;
+  text-align: left; white-space: nowrap;
+}
+.tbl td {
+  padding: 9px 12px; border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.tbl tbody tr:hover { background: var(--cream); }
+.tbl tbody tr:last-child td { border-bottom: none; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    FOOTER  (Muni University Arua)

@@ -2,6 +2,7 @@ from flask import (Blueprint, render_template, redirect, url_for,
                    flash, request, jsonify)
 from flask_login import login_required, current_user
 
+from sqlalchemy.orm import joinedload
 from ..extensions import db
 from ..models.user import User
 from ..models.clearance import (ClearanceRequest, ChecklistItem,
@@ -84,11 +85,10 @@ def clearance_requests():
     status_filter = request.args.get('status', '')
     q             = request.args.get('q', '').lower()
 
-    query = ClearanceRequest.query.join(
-        User, User.id == ClearanceRequest.student_id
-    ).order_by(ClearanceRequest.submitted_at.desc())
-
-    rows = query.all()
+    rows = (ClearanceRequest.query
+             .options(joinedload(ClearanceRequest.student))
+             .order_by(ClearanceRequest.submitted_at.desc())
+             .all())
     if q:
         rows = [r for r in rows
                 if q in r.student.full_name.lower()
@@ -340,7 +340,9 @@ def send_email_page():
 @login_required
 @_require_admin
 def audit_log():
-    logs = (AuditLog.query.order_by(AuditLog.created_at.desc())
+    logs = (AuditLog.query
+            .options(joinedload(AuditLog.user))
+            .order_by(AuditLog.created_at.desc())
             .limit(200).all())
     return render_template('admin/audit.html', logs=logs)
 
@@ -353,7 +355,7 @@ def reports():
     q      = request.args.get('q', '').lower()
     status = request.args.get('status', '')
     rows   = (ClearanceRequest.query
-              .join(User, User.id == ClearanceRequest.student_id)
+              .options(joinedload(ClearanceRequest.student))
               .order_by(ClearanceRequest.submitted_at.desc()).all())
     if q:
         rows = [r for r in rows
