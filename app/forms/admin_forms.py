@@ -18,16 +18,16 @@ AUDIENCES = [
 
 
 class CreateStaffForm(FlaskForm):
-    full_name  = StringField('Full Name',
+    full_name  = StringField('Full Name*',
                              validators=[DataRequired(), Length(min=3, max=120)])
-    email      = StringField('Email Address',
+    email      = StringField('Email Address*',
                              validators=[DataRequired(), Email()])
     phone      = TelField('Phone Number', validators=[Optional()])
-    department = SelectField('Department',
+    department = SelectField('Department*',
                              choices=DEPARTMENTS, validators=[DataRequired()])
     position   = StringField('Role / Position',
                              validators=[DataRequired(), Length(max=80)])
-    password   = PasswordField('Temporary Password',
+    password   = PasswordField('Temporary Password*',
                                validators=[DataRequired(), Length(min=8)])
     submit     = SubmitField('Create Staff Account')
 

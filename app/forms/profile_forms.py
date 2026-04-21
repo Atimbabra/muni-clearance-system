@@ -37,11 +37,11 @@ class ProfileForm(FlaskForm):
 
 
 class ChangePasswordForm(FlaskForm):
-    current_password = PasswordField('Current Password',
+    current_password = PasswordField('Current Password*',
                                      validators=[DataRequired()])
-    new_password     = PasswordField('New Password',
+    new_password     = PasswordField('New Password*',
                                      validators=[DataRequired(), Length(min=8)])
-    confirm          = PasswordField('Confirm New Password',
+    confirm          = PasswordField('Confirm New Password*',
                                      validators=[DataRequired(),
                                                  EqualTo('new_password',
                                                          message='Passwords must match')])
