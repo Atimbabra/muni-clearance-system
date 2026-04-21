@@ -39,7 +39,7 @@
   {% for item in items %}
   <div class="item-row" id="row_{{ item.id }}" style="display:flex;align-items:flex-start;gap:.8rem;padding:12px;border-radius:8px;margin-bottom:.5rem;border:1px solid var(--border);background:{% if item.status=='cleared' %}#f0faf4{% elif item.status=='rejected' %}#fff5f5{% else %}var(--cream){% endif %};">
     <span class="item-icon" style="font-size:1.2rem;flex-shrink:0;margin-top:2px;">
-      {% if item.status=='cleared' %}✅{% elif item.status=='rejected' %}❌{% else %}⏳{% endif %}
+      {% if item.status=='cleared' %}{% elif item.status=='rejected' %}❌{% else %}{% endif %}
     </span>
     <div style="flex:1;min-width:0;">
       <div style="font-size:.88rem;font-weight:500;">{{ item.item_text }}</div>
@@ -52,10 +52,10 @@
     <div style="display:flex;gap:.4rem;flex-shrink:0;flex-wrap:wrap;">
       {% if cr.status == 'approved' %}
       {% if item.status != 'cleared' %}
-      <button class="btn btn-sm btn-green" onclick="doAction({{ item.id }},'cleared')">✅ Clear</button>
+      <button class="btn btn-sm btn-green" onclick="doAction({{ item.id }},'cleared')">Clear</button>
       {% endif %}
       {% if item.status != 'rejected' %}
-      <button class="btn btn-sm btn-danger" onclick="openRemark({{ item.id }})">❌ Reject</button>
+      <button class="btn btn-sm btn-danger" onclick="openRemark({{ item.id }})">Reject</button>
       {% endif %}
       {% if item.status != 'pending' %}
       <button class="btn btn-sm btn-outline" onclick="doAction({{ item.id }},'pending')">↩ Undo</button>
