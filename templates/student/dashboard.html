@@ -2,14 +2,14 @@
 {% block title %}Dashboard — Muni University Arua{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h1>Welcome, {{ current_user.full_name.split()[0] }}! 👋</h1>
+  <h1>Welcome, {{ current_user.full_name.split()[0] }}!</h1>
   <p>{{ current_user.student_no }} &nbsp;·&nbsp; {{ current_user.program }} &nbsp;·&nbsp; {{ current_user.acad_year }}</p>
 </div>
 
 {% if not cr %}
 <!-- No request yet -->
 <div class="card" style="text-align:center;padding:3rem 2rem;border:2px dashed var(--gold);">
-  <div style="font-size:4rem;margin-bottom:1rem;">📋</div>
+  <div style="font-size:4rem;margin-bottom:1rem;"></div>
   <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:.6rem;">You haven't submitted a clearance request yet</h2>
   <p style="color:var(--slate);max-width:460px;margin:0 auto 1.8rem;line-height:1.7;font-size:.9rem;">
     Click below to begin your graduation clearance process. Your checklist will be
@@ -22,7 +22,7 @@
 
 {% elif cr.status == 'pending_approval' %}
 <div class="card" style="border-left:4px solid var(--gold);background:#fffbf0;text-align:center;padding:2.5rem 1rem;">
-  <div style="font-size:3.5rem;margin-bottom:.8rem;">⏳</div>
+  <div style="font-size:3.5rem;margin-bottom:.8rem;"></div>
   <h2 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:.5rem;">Awaiting Admin Approval</h2>
   <p style="color:var(--slate);font-size:.88rem;max-width:420px;margin:0 auto;">
     Your request (CLR-{{ '%04d'|format(cr.id) }}) was submitted on {{ cr.submitted_at|date_only }}.
@@ -47,7 +47,7 @@
 <div class="card" style="border-left:4px solid var(--green);background:#f0faf4;">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
     <div style="display:flex;align-items:center;gap:1rem;">
-      <span style="font-size:3rem;">🎉</span>
+      <span style="font-size:3rem;"></span>
       <div>
         <strong style="font-size:1.1rem;color:var(--green);">Congratulations! Fully Cleared for Graduation!</strong>
         <div style="color:var(--slate);font-size:.82rem;margin-top:3px;">Completed on {{ cr.completed_at|dt }}</div>
@@ -95,7 +95,7 @@
     </div>
     <div style="text-align:right;min-width:80px;">
       {% if ds.total == 0 %}<span class="badge bp">Waiting</span>
-      {% elif ds.done == ds.total %}<span class="badge bc">✅ Done</span>
+      {% elif ds.done == ds.total %}<span class="badge bc">Done</span>
       {% elif ds.rejected %}<span class="badge br">{{ ds.rejected }} rejected</span>
       {% elif ds.done > 0 %}<span class="badge bb">{{ ds.done }}/{{ ds.total }}</span>
       {% else %}<span class="badge bp">{{ ds.done }}/{{ ds.total }}</span>{% endif %}
