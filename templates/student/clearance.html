@@ -10,7 +10,7 @@
 {% if cr.status == 'pending_approval' %}
 <div class="card" style="border-left:4px solid var(--gold);background:#fffbf0;">
   <div style="display:flex;align-items:center;gap:1rem;">
-    <span style="font-size:2.5rem;">⏳</span>
+    <span style="font-size:2.5rem;"></span>
     <div>
       <strong style="font-size:1rem;color:var(--navy);">Awaiting Admin Approval</strong>
       <p style="color:var(--slate);font-size:.85rem;margin:.3rem 0 0;">
@@ -43,7 +43,7 @@
 <div class="card" style="border-left:4px solid var(--green);background:#f0faf4;">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
     <div style="display:flex;align-items:center;gap:1rem;">
-      <span style="font-size:2.5rem;">🎉</span>
+      <span style="font-size:2.5rem;"></span>
       <div>
         <strong style="font-size:1rem;color:var(--green);">Fully Cleared for Graduation!</strong>
         <p style="color:var(--slate);font-size:.83rem;margin:.3rem 0 0;">Completed on {{ cr.completed_at|dt }}</p>
@@ -58,7 +58,7 @@
 {% elif cr.status == 'approved' %}
 <div class="card" style="border-left:4px solid var(--blue);background:#f0f4ff;">
   <div style="display:flex;align-items:center;gap:1rem;">
-    <span style="font-size:2.5rem;">✅</span>
+    <span style="font-size:2.5rem;"></span>
     <div>
       <strong style="font-size:1rem;color:var(--navy);">Request Approved — Clearance In Progress</strong>
       <p style="color:var(--slate);font-size:.83rem;margin:.3rem 0 0;">
@@ -94,7 +94,7 @@
     {% if total == 0 %}
       <span class="badge bp">No items yet</span>
     {% elif done == total %}
-      <span class="badge bc">✅ Cleared</span>
+      <span class="badge bc">Cleared</span>
     {% else %}
       <span class="badge bb">{{ done }}/{{ total }} cleared</span>
     {% endif %}
@@ -113,7 +113,7 @@
                 border:1px solid var(--border);
                 background:{% if item.status=='cleared' %}#f0faf4{% elif item.status=='rejected' %}#fff5f5{% else %}var(--cream){% endif %};">
       <span style="font-size:1.1rem;flex-shrink:0;margin-top:1px;">
-        {% if item.status=='cleared' %}✅{% elif item.status=='rejected' %}❌{% else %}⏳{% endif %}
+        {% if item.status=='cleared' %}{% elif item.status=='rejected' %}❌{% else %}{% endif %}
       </span>
       <div style="flex:1;min-width:0;">
         <div style="font-size:.87rem;font-weight:500;color:var(--navy);">{{ item.item_text }}</div>

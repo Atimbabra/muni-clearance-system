@@ -48,7 +48,7 @@
       <div class="checklist-template-row {% if not item.is_active %}inactive{% endif %}" id="trow_{{ item.id }}">
         <div style="display:flex;align-items:flex-start;gap:.8rem;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:{% if item.is_active %}var(--cream){% else %}#f5f5f5{% endif %};">
           <span style="font-size:1.1rem;flex-shrink:0;margin-top:1px;">
-            {% if item.is_active %}✅{% else %}🚫{% endif %}
+            {% if item.is_active %}{% else %}{% endif %}
           </span>
           <div style="flex:1;min-width:0;">
             <div style="font-size:.87rem;color:{% if item.is_active %}var(--navy){% else %}var(--slate){% endif %};
