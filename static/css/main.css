@@ -1,26 +1,28 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   MUNI University Online Clearance System — main.css
+   Muni University Arua — Online Clearance System
+   Colours: Maroon #6B1A2A · Gold #c9922a
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── CSS Variables ─────────────────────────────────────────────────────────── */
 :root {
-  --navy:    #0b1f3a;
-  --navy2:   #132d54;
-  --gold:    #c9922a;
-  --gold2:   #f0c060;
-  --cream:   #faf7f2;
+  /* ── Muni University Arua — Official Brand Colours ────────────────── */
+  --navy:    #6B1A2A;   /* Muni maroon / burgundy primary   */
+  --navy2:   #851f32;   /* sidebar — slightly lighter maroon */
+  --gold:    #c9922a;   /* Muni gold accent                 */
+  --gold2:   #f0c060;   /* lighter gold highlight           */
+  --cream:   #fdf8f4;   /* warm parchment background        */
   --white:   #ffffff;
-  --slate:   #5a6a7e;
-  --green:   #1a7a4a;
-  --glight:  #e8f5ee;
-  --red:     #c0392b;
-  --rlight:  #fdecea;
-  --blue:    #1a56db;
-  --blight:  #e8f0fe;
-  --amber:   #f59e0b;
-  --amblight:#fffbeb;
-  --border:  #ddd5c8;
-  --shadow:  0 4px 24px rgba(11, 31, 58, 0.10);
+  --slate:   #6b5b52;   /* warm muted brown-grey text       */
+  --green:   #1a7a4a;   /* success green                    */
+  --glight:  #e8f5ee;   /* success background               */
+  --red:     #c0392b;   /* danger/error red                 */
+  --rlight:  #fdecea;   /* danger background                */
+  --blue:    #1a56db;   /* info/link blue                   */
+  --blight:  #e8f0fe;   /* info background                  */
+  --amber:   #c9922a;   /* warning (matches gold)           */
+  --amblight:#fffbeb;   /* warning background               */
+  --border:  #e4d5cc;   /* warm maroon-tinted border        */
+  --shadow:  0 4px 24px rgba(107, 26, 42, 0.12);
   --sw:      258px;
   --th:      60px;
   --radius:  14px;
@@ -321,7 +323,7 @@ textarea { resize: vertical; min-height: 90px; }
 
 /* ── Progress bar ──────────────────────────────────────────────────────────── */
 .prg-wrap { background: #e9ecef; border-radius: 20px; height: 9px; overflow: hidden; }
-.prg-bar  { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width .6s ease; }
+.prg-bar  { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--gold), var(--navy)); transition: width .6s ease; }
 
 /* ── Checklist ─────────────────────────────────────────────────────────────── */
 .cl-dept { border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1rem; }
@@ -497,7 +499,7 @@ footer { text-align: center; padding: 1rem; font-size: .74rem; color: var(--slat
 .stat-num  { font-size:1.6rem; font-weight:700; line-height:1; color:var(--navy); }
 .stat-label{ font-size:.74rem; color:var(--slate); margin-top:2px; }
 .stat-icon { width:42px; height:42px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
-.si-navy  { background:rgba(13,33,55,.08);  color:var(--navy);  }
+.si-navy  { background:rgba(107,26,42,.10); color:var(--navy);  }
 .si-gold  { background:rgba(201,146,42,.12); color:var(--gold);  }
 .si-green { background:#d1fae5; color:var(--green); }
 .si-blue  { background:#dbeafe; color:#1a56db; }
@@ -516,13 +518,13 @@ footer { text-align: center; padding: 1rem; font-size: .74rem; color: var(--slat
 .card-title { font-weight:700; font-size:.9rem; color:var(--navy); margin-bottom:.8rem; display:flex; align-items:center; gap:.4rem; }
 
 /* Page header */
-.page-header { background:linear-gradient(135deg,var(--navy),#1e3a5f); color:#fff; border-radius:10px; padding:1.4rem 1.6rem; margin-bottom:1.2rem; }
+.page-header { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; border-radius:10px; padding:1.4rem 1.6rem; margin-bottom:1.2rem; }
 .page-header h1 { font-family:'Playfair Display',serif; font-size:1.5rem; margin:0 0 .25rem; }
 .page-header p  { opacity:.75; font-size:.85rem; margin:0; }
 
 /* Progress */
 .prg-wrap { background:var(--border); border-radius:20px; overflow:hidden; height:8px; }
-.prg-bar  { background:linear-gradient(90deg,var(--gold),var(--green)); height:100%; border-radius:20px; transition:width .4s; }
+.prg-bar  { background:linear-gradient(90deg,var(--gold),var(--navy)); height:100%; border-radius:20px; transition:width .4s; }
 
 /* Form */
 .form-group { margin-bottom:1rem; }
@@ -539,4 +541,4 @@ footer { text-align: center; padding: 1rem; font-size: .74rem; color: var(--slat
 .pw-eye { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--slate); font-size:1rem; }
 
 /* Amblight */
---amblight: #fff8e8;
+
