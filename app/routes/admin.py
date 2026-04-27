@@ -120,7 +120,7 @@ def approve_request(req_id):
     )
     send_email(
         cr.student.email,
-        'Muni University Arua — Clearance Request Approved ✅',
+        'IUIU Arua Campus — Clearance Request Approved ✅',
         build_email(
             'Your Clearance Request Has Been Approved!',
             f'<p>Dear <b>{cr.student.full_name}</b>,</p>'
@@ -154,7 +154,7 @@ def reject_request(req_id):
     )
     send_email(
         cr.student.email,
-        'Muni University Arua — Clearance Request Rejected',
+        'IUIU Arua Campus — Clearance Request Rejected',
         build_email(
             'Clearance Request Rejected',
             f'<p>Dear <b>{cr.student.full_name}</b>,</p>'
@@ -259,7 +259,7 @@ def staff():
         user.set_password(form.password.data)
         db.session.add(user)
         db.session.commit()
-        send_email(user.email, '👔 Muni University Arua — Staff Account Created',
+        send_email(user.email, '👔 Muni Unversity — Staff Account Created',
                    build_email('Your Staff Account is Ready',
                        f'<p>Dear <b>{user.full_name}</b>,</p>'
                        f'<p>Your account for <b>{DEPARTMENTS[user.department]["name"]}</b> '
