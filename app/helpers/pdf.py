@@ -11,11 +11,11 @@ from reportlab.lib.enums import TA_CENTER
 from .constants import DEPARTMENTS
 
 # ── Colours ───────────────────────────────────────────────────────────────────
-NAVY  = colors.HexColor('#6B1A2A')
-GOLD  = colors.HexColor('#c9922a')
-GREEN = colors.HexColor('#1a7a4a')
-CREAM = colors.HexColor('#fdf8f4')
-LGRN  = colors.HexColor('#e8f5ee')
+NAVY  = colors.HexColor('#8B4513')
+GOLD  = colors.HexColor('#5B9FB5')
+GREEN = colors.HexColor('#2e7d32')
+CREAM = colors.HexColor('#F0F8FF')
+LGRN  = colors.HexColor('#e8f5e9')
 
 
 def _ps(name, **kw):
@@ -125,7 +125,7 @@ def generate_clearance_pdf(student, cr, items) -> io.BytesIO:
         tbl.setStyle(TableStyle([
             ('FONTNAME',   (0, 0), (-1,  0), 'Helvetica-Bold'),
             ('FONTSIZE',   (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1,  0), colors.HexColor('#6B1A2A')),
+            ('BACKGROUND', (0, 0), (-1,  0), colors.HexColor('#8B4513')),
             ('TEXTCOLOR',  (0, 0), (-1,  0), colors.white),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, LGRN]),
             ('GRID',    (0, 0), (-1, -1), 0.3, colors.lightgrey),
