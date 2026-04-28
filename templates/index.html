@@ -44,9 +44,9 @@ footer { display: none; }
   inset: 0;
   background: linear-gradient(
     160deg,
-    rgba(11,31,58,0.82) 0%,
-    rgba(11,31,58,0.55) 55%,
-    rgba(201,146,42,0.25) 100%
+    rgba(139,69,19,0.88) 0%,
+    rgba(139,69,19,0.65) 55%,
+    rgba(139,69,19,0.30) 100%
   );
   z-index: 1;
 }
@@ -55,7 +55,7 @@ footer { display: none; }
 .hero-gradient-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #0b1f3a 0%, #1a3a6a 50%, #2c5f3a 100%);
+  background: linear-gradient(135deg, #8B4513 0%, #a0522d 50%, #6b3410 100%);
   z-index: 0;
 }
 /* Decorative circles on gradient fallback */
@@ -93,7 +93,7 @@ footer { display: none; }
   backdrop-filter: blur(6px);
 }
 .hero-crest span {
-  color: rgba(255,255,255,.85);
+  color: powderblue;
   font-size: .8rem;
   font-weight: 600;
   letter-spacing: .08em;
@@ -103,16 +103,23 @@ footer { display: none; }
 
 .hero-title {
   font-family: 'Playfair Display', serif;
-  font-size: 3.2rem;
   font-weight: 700;
-  color: #ffffff;
+  color: powderblue;
   margin-bottom: 10px;
   line-height: 1.15;
   text-shadow: 0 2px 16px rgba(0,0,0,.35);
   letter-spacing: -.01em;
 }
-
-.hero-title .gold-word { color: #f0c060; }
+.hero-title .uni-name {
+  font-size: 4rem;
+  display: block;
+  color: powderblue;
+}
+.hero-title .gold-word {
+  font-size: 2.2rem;
+  display: block;
+  color: #f0c060;
+}
 
 .hero-divider {
   width: 64px;
@@ -123,8 +130,9 @@ footer { display: none; }
 }
 
 .hero-subtitle {
-  font-size: 1.1rem;
-  color: rgba(255,255,255,.82);
+  font-size: 0.92rem;
+  font-style: italic;
+  color: powderblue;
   margin-bottom: 44px;
   line-height: 1.7;
   text-shadow: 0 1px 4px rgba(0,0,0,.25);
@@ -212,7 +220,7 @@ footer { display: none; }
 }
 .hs-label {
   font-size: .72rem;
-  color: rgba(255,255,255,.6);
+  color: powderblue;
   text-transform: uppercase;
   letter-spacing: .07em;
   font-weight: 600;
@@ -275,7 +283,7 @@ footer { display: none; }
 
 /* ── DEPT STRIP ── */
 .dept-strip {
-  background: #0b1f3a;
+  background: #8B4513;
   padding: 48px 24px;
 }
 .dept-inner {
@@ -285,11 +293,11 @@ footer { display: none; }
 }
 .dept-inner h2 {
   font-family: 'Playfair Display', serif;
-  color: #fff;
+  color: powderblue;
   font-size: 1.6rem;
   margin-bottom: 8px;
 }
-.dept-inner p { color: rgba(255,255,255,.6); font-size: .88rem; margin-bottom: 32px; }
+.dept-inner p { color: powderblue; opacity: 0.85; font-size: .88rem; margin-bottom: 32px; }
 .dept-cards {
   display: flex;
   gap: 16px;
@@ -307,24 +315,26 @@ footer { display: none; }
 }
 .dept-card:hover { background: rgba(255,255,255,.12); }
 .dept-card i { font-size: 1.8rem; color: #f0c060; }
-.dept-card span { color: #fff; font-weight: 600; font-size: .88rem; }
-.dept-card small { color: rgba(255,255,255,.5); font-size: .74rem; }
+.dept-card span { color: powderblue; font-weight: 600; font-size: .88rem; }
+.dept-card small { color: powderblue; opacity: 0.65; font-size: .74rem; }
 
 /* ── FOOTER (custom for landing) ── */
 .landing-footer {
-  background: #0b1f3a;
-  border-top: 1px solid rgba(255,255,255,.08);
+  background: #8B4513;
+  border-top: 1px solid rgba(255,255,255,.12);
   padding: 20px 24px;
   text-align: center;
-  color: rgba(255,255,255,.35);
+  color: powderblue;
+  opacity: 0.8;
   font-size: .76rem;
 }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
   .hero-content   { padding: 40px 20px; }
-  .hero-title     { font-size: 2.1rem; }
-  .hero-subtitle  { font-size: .95rem; margin-bottom: 32px; }
+  .hero-title .uni-name { font-size: 2.4rem; }
+  .hero-title .gold-word { font-size: 1.5rem; }
+  .hero-subtitle  { font-size: .88rem; margin-bottom: 32px; }
   .btn-hero       { padding: 12px 24px; font-size: .88rem; }
   .hero-stats     { gap: 0; }
   .hero-stat      { min-width: 80px; padding: 14px 12px; }
@@ -333,7 +343,8 @@ footer { display: none; }
   .hero-crest     { display: none; }
 }
 @media (max-width: 480px) {
-  .hero-title  { font-size: 1.7rem; }
+  .hero-title .uni-name  { font-size: 1.9rem; }
+  .hero-title .gold-word { font-size: 1.25rem; }
   .hero-buttons{ flex-direction: column; align-items: center; }
   .btn-hero    { width: 100%; max-width: 280px; justify-content: center; }
 }
@@ -375,16 +386,15 @@ footer { display: none; }
 
     <!-- Title -->
     <h1 class="hero-title">
-      Muni University<br>
+      <span class="uni-name">Muni University</span>
       <span class="gold-word">Online Clearance System</span>
     </h1>
     <div class="hero-divider"></div>
 
     <!-- Subtitle -->
     <p class="hero-subtitle">
-      <b><i>Streamline your graduation clearance process.
-      Track approvals from every department Library, Finance, and Faculty
-    </i></b>
+      Streamline your graduation clearance process.
+      Track approvals from every department — Library, Finance, and Faculty.
     </p>
 
     <!-- CTA Buttons -->
