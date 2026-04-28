@@ -1,10 +1,17 @@
 DEPARTMENTS = {
+    'faculty': {'name': 'Faculty / Department','icon': 'bi-mortarboard', 'color': '#1a7a4a'},
     'library': {'name': 'Library',             'icon': 'bi-book',        'color': '#1a56db'},
     'finance': {'name': 'Finance & Accounts',  'icon': 'bi-credit-card', 'color': '#c9922a'},
-    'faculty': {'name': 'Faculty / Department','icon': 'bi-mortarboard', 'color': '#1a7a4a'},
 }
 
 DEFAULT_CHECKLIST = {
+    'faculty': [
+        'Submit final thesis / project',
+        'Return department equipment',
+        'Complete exit interview',
+        'Clear departmental dues (if any)',
+        'Confirm grades are complete',
+    ],
     'library': [
         'Return all borrowed books',
         'Pay overdue library fines',
@@ -17,11 +24,5 @@ DEFAULT_CHECKLIST = {
         'Clear sports / social fees',
         'Confirm no outstanding debt',
     ],
-    'faculty': [
-        'Submit final thesis / project',
-        'Return department equipment',
-        'Complete exit interview',
-        'Clear departmental dues (if any)',
-        'Confirm grades are complete',
-    ],
+    
 }
