@@ -29,10 +29,10 @@ PROGRAMS = [
     ('Bachelor of Science in Education (Computer Studies)','BSc. Education (Computer Studies)'),
     ('Bachelor of Science in Education (Economics)','BSc. Education (Economics)'),
     ('Bachelor of Science in Education (Physical)','BSc. Education (Physical)'),
-    ('Bachelor of Information Systems','Bachelor of Information Systems (BIS)'),
-    ('Bachelor of Economics','Bachelor of Economics (BE)'),
+    ('Bachelor of Information Systems','Bachelor of Information Systems'),
+    ('Bachelor of Economics','Bachelor of Economics'),
     ('PGD in Education','PGD in Education'),
-    ('Bachelor of Information Technology','Bachelor of Information Technology (BIT)'),
+    ('Bachelor of Information Technology','Bachelor of Information Technology'),
 ]
 
 YEARS = [
