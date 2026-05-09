@@ -28,9 +28,9 @@ def build_email(title: str, body_html: str,
     return f"""
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;
                 background:#fff;border:1px solid #ddd;border-radius:12px;overflow:hidden">
-      <div style="background:#8B4513;padding:20px;text-align:center">
+      <div style="background:#1E40AF;padding:20px;text-align:center">
         <h2 style="color:#fff;margin:0;font-size:1.1rem">
-          🎓 Muni University Arua — Clearance System
+          🎓 Muni Clearance System
         </h2>
       </div>
       <div style="padding:24px">

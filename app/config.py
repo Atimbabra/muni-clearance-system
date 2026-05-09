@@ -32,7 +32,7 @@ class Config:
     MAIL_PASSWORD       = os.environ.get('MAIL_PASSWORD', '')
     MAIL_DEFAULT_SENDER = os.environ.get(
         'MAIL_DEFAULT_SENDER',
-        'Muni University Arua <noreply@muni.ac.ug>'
+        'Muni University <noreply@muni.ac.ug>'
     )
 
 

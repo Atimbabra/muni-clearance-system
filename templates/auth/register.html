@@ -1,10 +1,11 @@
 {% extends 'base.html' %}
 {% block title %}Register — Muni University Arua Clearance{% endblock %}
+
 {% block content %}
 <div style="max-width:700px;margin:0 auto;">
   <div class="page-header">
     <h1>Student Registration</h1>
-    <p>Create your clearance account — use your official <strong>@muni.ac.ug</strong> email.</p>
+    <p>Create your clearance account.</p>
   </div>
   <div class="card">
     <form method="POST" novalidate id="regForm">
@@ -13,19 +14,20 @@
 
         <div class="form-group">
           {{ form.student_no.label }}
-          {{ form.student_no(class="form-control" + (" is-invalid" if form.student_no.errors else ""), placeholder="e.g. 2024/BSC/CS/001") }}
+          {{ form.student_no(class="form-control" + (" is-invalid" if form.student_no.errors else ""), placeholder="e.g. 2301200105", id="studentNoField") }}
+          <div class="fhint"><i class="bi bi-info-circle"></i> Must be exactly 10 digits</div>
           {% for e in form.student_no.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
         </div>
 
         <div class="form-group">
           {{ form.full_name.label }}
-          {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="As on your student ID") }}
+          {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="As on your student ID", id="fullNameField") }}
           {% for e in form.full_name.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
         </div>
 
         <div class="form-group full">
           {{ form.email.label }}
-          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="yourname@muni.ac.ug", id="emailField") }}
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="studentnumber@muni.ac.ug", id="emailField") }}
           <div class="fhint"><i class="bi bi-info-circle"></i> Must end with @muni.ac.ug</div>
           {% for e in form.email.errors %}<div class="ferr">{{ e }}</div>{% endfor %}
         </div>
@@ -72,32 +74,104 @@
       <div style="margin-top:.8rem;">{{ form.submit(class="btn btn-gold btn-full", id="regBtn") }}</div>
     </form>
     <p style="margin-top:1rem;text-align:center;font-size:.84rem;color:var(--slate);">
-      Already registered? <a href="{{ url_for('auth.login') }}" style="color:var(--gold);font-weight:600;">Login here</a>
+      Already registered? <a href="{{ url_for('auth.login') }}" style="color:var(--blue);font-weight:600;">Login here</a>
     </p>
   </div>
 </div>
 {% endblock %}
+
 {% block extra_js %}
 <script>
+// Password toggle function (already existed)
+function togglePwd(fieldId, iconId) {
+  const field = document.getElementById(fieldId);
+  const icon = document.getElementById(iconId);
+  if (field.type === "password") {
+    field.type = "text";
+    icon.classList.replace("bi-eye", "bi-eye-slash");
+  } else {
+    field.type = "password";
+    icon.classList.replace("bi-eye-slash", "bi-eye");
+  }
+}
+
+// Password strength calculator (already existed)
+function calcPasswordStrength(pwd) {
+  let score = 0;
+  if (pwd.length >= 8) score += 30;
+  if (/[A-Z]/.test(pwd)) score += 20;
+  if (/[0-9]/.test(pwd)) score += 20;
+  if (/[^A-Za-z0-9]/.test(pwd)) score += 30;
+  if (score >= 80) return {score: 100, color: "#22c55e", label: "Strong"};
+  if (score >= 50) return {score: 65, color: "#eab308", label: "Medium"};
+  return {score: 30, color: "#ef4444", label: "Weak"};
+}
+
+// New + Improved Validation
+document.getElementById('studentNoField').addEventListener('input', function(){
+  const val = this.value.trim();
+  const isValid = /^\d{10}$/.test(val);
+  this.classList.toggle('is-invalid', val && !isValid);
+});
+
+document.getElementById('fullNameField').addEventListener('input', function(){
+  const val = this.value.trim();
+  this.classList.toggle('is-invalid', val && val.length < 8);
+});
+
 document.getElementById('emailField').addEventListener('input', function(){
-  const ok=/^[\w.\-]+@muni\.ac\.ug$/i.test(this.value.trim());
+  const ok = /^[\w.\-]+@muni\.ac\.ug$/i.test(this.value.trim());
   this.classList.toggle('is-invalid', this.value && !ok);
 });
+
 document.getElementById('pwdField').addEventListener('input', function(){
-  const {score,color,label}=calcPasswordStrength(this.value);
-  const b=document.getElementById('pwdStrBar');
-  b.style.width=score+'%'; b.style.background=color;
-  document.getElementById('pwdStrLabel').textContent='Strength: '+label;
+  const {score, color, label} = calcPasswordStrength(this.value);
+  const b = document.getElementById('pwdStrBar');
+  b.style.width = score + '%';
+  b.style.background = color;
+  document.getElementById('pwdStrLabel').textContent = 'Strength: ' + label;
 });
+
 document.getElementById('confField').addEventListener('input', function(){
-  document.getElementById('matchErr').textContent=
-    this.value&&this.value!==document.getElementById('pwdField').value?'Passwords do not match':'';
+  const pwd = document.getElementById('pwdField').value;
+  document.getElementById('matchErr').textContent = 
+    (this.value && this.value !== pwd) ? 'Passwords do not match' : '';
 });
+
+// Form Submit Validation
 document.getElementById('regForm').addEventListener('submit', function(e){
-  const email=document.getElementById('emailField').value.trim();
-  if(!/^[\w.\-]+@muni\.ac\.ug$/i.test(email)){e.preventDefault();document.getElementById('emailField').classList.add('is-invalid');return;}
-  const btn=document.getElementById('regBtn');
-  btn.innerHTML='<span class="spinner"></span> Creating account…';btn.disabled=true;
+  let valid = true;
+
+  // Student Number Validation
+  const studentNo = document.getElementById('studentNoField').value.trim();
+  if (!/^\d{10}$/.test(studentNo)) {
+    valid = false;
+    document.getElementById('studentNoField').classList.add('is-invalid');
+  }
+
+  // Full Name Validation
+  const fullName = document.getElementById('fullNameField').value.trim();
+  if (fullName.length < 8) {
+    valid = false;
+    document.getElementById('fullNameField').classList.add('is-invalid');
+  }
+
+  // Email Validation
+  const email = document.getElementById('emailField').value.trim();
+  if (!/^[\w.\-]+@muni\.ac\.ug$/i.test(email)) {
+    valid = false;
+    document.getElementById('emailField').classList.add('is-invalid');
+  }
+
+  if (!valid) {
+    e.preventDefault();
+    return;
+  }
+
+  // Loading state
+  const btn = document.getElementById('regBtn');
+  btn.innerHTML = '<span class="spinner"></span> Creating account…';
+  btn.disabled = true;
 });
 </script>
 {% endblock %}

@@ -4,7 +4,7 @@
 <div style="max-width:420px;margin:2rem auto;">
   <div class="page-header" style="text-align:center;">
     <h1>Welcome Back</h1>
-    <p>Sign in to your Muni University Arua clearance account</p>
+    <p>Sign in to your clearance account</p>
   </div>
   <div class="card">
     <form method="POST" novalidate>
@@ -37,7 +37,7 @@
         <label style="display:flex;align-items:center;gap:6px;font-weight:400;text-transform:none;letter-spacing:0;font-size:.85rem;cursor:pointer;">
           {{ form.remember() }} Remember me
         </label>
-        <a href="{{ url_for('auth.forgot_password') }}" style="font-size:.82rem;color:var(--gold);">
+        <a href="{{ url_for('auth.forgot_password') }}" style="font-size:.82rem;color:var(--blue);">
           Forgot password?
         </a>
       </div>
@@ -47,7 +47,7 @@
 
     <p style="margin-top:1rem;text-align:center;font-size:.84rem;color:var(--slate);">
       New student?
-      <a href="{{ url_for('auth.register') }}" style="color:var(--gold);font-weight:600;">Register here</a>
+      <a href="{{ url_for('auth.register') }}" style="color:var(--blue);font-weight:600;">Register here</a>
     </p>
 
     <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">

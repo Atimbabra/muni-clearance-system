@@ -120,7 +120,7 @@ def approve_request(req_id):
     )
     send_email(
         cr.student.email,
-        'IUIU Arua Campus — Clearance Request Approved ✅',
+        'Muni University - Clearance Request Approved ✅',
         build_email(
             'Your Clearance Request Has Been Approved!',
             f'<p>Dear <b>{cr.student.full_name}</b>,</p>'
@@ -154,7 +154,7 @@ def reject_request(req_id):
     )
     send_email(
         cr.student.email,
-        'IUIU Arua Campus — Clearance Request Rejected',
+        'Muni University — Clearance Request Rejected',
         build_email(
             'Clearance Request Rejected',
             f'<p>Dear <b>{cr.student.full_name}</b>,</p>'

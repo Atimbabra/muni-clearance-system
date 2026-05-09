@@ -6,7 +6,7 @@
   <p>{{ current_user.full_name }} &nbsp;·&nbsp; {{ current_user.student_no }} &nbsp;·&nbsp; {{ current_user.program }}</p>
 </div>
 
-<div class="card" style="border-left:4px solid var(--gold);">
+<div class="card" style="border-left:4px solid var(--blue);">
   <div style="display:flex;align-items:flex-start;gap:1.2rem;">
     <span style="font-size:3rem;flex-shrink:0;"></span>
     <div>
@@ -52,7 +52,7 @@
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
     <div>
       <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:.3rem;">Submit Your Clearance Request</h3>
-      <p style="opacity:.7;font-size:.83rem;margin:0;">Ensure your student details are correct. This creates your checklist and notifies the admin.</p>
+      <p style="opacity:.7;font-size:.83rem;margin:0;">Ensure your student details are correct.</p>
     </div>
     <form method="POST" action="{{ url_for('student.request_clearance') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -68,6 +68,12 @@ img { max-width: 100%; }
 .t-left {
   display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0;
 }
+.t-tagline {
+  font-size: .78rem;
+  color: #fff;
+  font-style: italic;
+  font-weight: 500;
+}
 .hamburger {
   background: none; border: none; color: #fff;
   font-size: 1.4rem; cursor: pointer;
