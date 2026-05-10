@@ -7,8 +7,8 @@
     <div class="card-title"><i class="bi bi-person-plus"></i> Create Staff Account</div>
     <form method="POST">
       {{ form.hidden_tag() }}
-      <div class="form-group">{{ form.full_name.label }}{{ form.full_name(class="form-control"+(" is-invalid" if form.full_name.errors else ""),placeholder="e.g. Sarah Kemigisha") }}{% for e in form.full_name.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
-      <div class="form-group">{{ form.email.label }}{{ form.email(class="form-control"+(" is-invalid" if form.email.errors else ""),placeholder="staff@iuiu.ac.ug") }}{% for e in form.email.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.full_name.label }}{{ form.full_name(class="form-control"+(" is-invalid" if form.full_name.errors else ""),placeholder="e.g. Dr./Mr./Ms./Mrs.") }}{% for e in form.full_name.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group">{{ form.email.label }}{{ form.email(class="form-control"+(" is-invalid" if form.email.errors else ""),placeholder="staff@muni.ac.ug") }}{% for e in form.email.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
       <div class="form-group">{{ form.phone.label }}{{ form.phone(class="form-control",placeholder="+256 700 000000") }}</div>
       <div class="form-group">{{ form.department.label }}{{ form.department(class="form-control"+(" is-invalid" if form.department.errors else "")) }}{% for e in form.department.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
       <div class="form-group">{{ form.position.label }}{{ form.position(class="form-control"+(" is-invalid" if form.position.errors else ""),placeholder="e.g. Librarian, Finance Officer") }}{% for e in form.position.errors %}<div class="ferr">{{ e }}</div>{% endfor %}</div>
